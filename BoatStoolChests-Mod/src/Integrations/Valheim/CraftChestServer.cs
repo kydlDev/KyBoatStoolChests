@@ -75,8 +75,15 @@ internal static class CraftChestServer
         int removed = 0;
         ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
         ShipLayout layout = ship != null ? VanillaChestViews.LayoutOf(ship) : null;
-        if (layout != null && slot >= 0 && slot < layout.Sizes.Count && Near(peer, ship) &&
-            slot != ship.GetInt(BoatSlots.ShownHash))
+        bool open = layout != null && !StoolWindowServer.CraftMayTake(shipId, slot, peer);
+        if (open)
+        {
+            // D-044: only after more than the grace of lag; the open chest keeps its items
+            ModLog.Warn($"CraftChestServer.Take: chest {slot} of ship {shipId} is open in a player's window, the " +
+                        $"craft of peer {peer} got nothing from it");
+        }
+        else if (layout != null && slot >= 0 && slot < layout.Sizes.Count && Near(peer, ship) &&
+                 slot != ship.GetInt(BoatSlots.ShownHash))
         {
             List<ItemDrop.ItemData> items = BoatSlots.Read(StoolWindowServer.Current(ship, slot));
             foreach (CraftStack want in taken)
@@ -114,7 +121,16 @@ internal static class CraftChestServer
         ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
         ShipLayout layout = ship != null ? VanillaChestViews.LayoutOf(ship) : null;
         if (layout != null && slot >= 0 && slot < layout.Sizes.Count && Near(sender, ship) &&
-            slot != ship.GetInt(BoatSlots.ShownHash))
+            slot != ship.GetInt(BoatSlots.ShownHash) && !StoolWindowServer.CraftMayTake(shipId, slot, sender))
+        {
+            // D-044: the chest is open in a window; what the mod stored lands in a crate at the boat, never lost
+            CrateDropper.Drop(ship.GetPosition(), new List<(byte[], int, int)>
+                { (BoatSlots.Save(added, new SlotSize(8, 8)), 8, 8) });
+            ModLog.Warn($"CraftChestServer.OnPut: chest {slot} is open in a player's window, {added.Count} stacks " +
+                        "went into a cargo crate");
+        }
+        else if (layout != null && slot >= 0 && slot < layout.Sizes.Count && Near(sender, ship) &&
+                 slot != ship.GetInt(BoatSlots.ShownHash))
         {
             SlotSize size = layout.Sizes[slot];
             List<ItemDrop.ItemData> items = BoatSlots.Read(StoolWindowServer.Current(ship, slot));
@@ -138,10 +154,12 @@ internal static class CraftChestServer
         ModLog.Verbose($"CraftChestServer.OnPut: sender {sender}, slot {slot}, {added.Count} stacks");
     }
 
+    /// D-044: offered only while no other player's window holds the chest or is about to show it (a save that waits
+    /// for the boat chest keeps it available: nobody has it open).
     private static bool Free(ZDOID shipId, int slot, long peer)
     {
         long holder = StoolWindowServer.Locks.HolderOf(shipId.ToString(), slot);
-        bool free = holder == LockBook.NoHolder || holder == peer;
+        bool free = holder == LockBook.NoHolder || holder == StoolWindowServer.WaitingHolder || holder == peer;
         ModLog.Verbose($"CraftChestServer.Free: slot {slot}, holder {holder}, returns {free}");
         return free;
     }

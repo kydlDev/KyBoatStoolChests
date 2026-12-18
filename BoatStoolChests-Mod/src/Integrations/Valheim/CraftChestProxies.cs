@@ -17,6 +17,10 @@ internal sealed class CraftChestProxies : MonoBehaviour
 {
     private const float Interval = 0.5f;
     private readonly Dictionary<(ZDOID, int), CraftProxy> _proxies = new();
+
+    /// D-044: chests a window took, until when an older list of the server may not bring them back.
+    private readonly Dictionary<(ZDOID, int), float> _gone = new();
+
     private float _next;
 
     internal static CraftChestProxies Instance { get; private set; }
@@ -27,7 +31,56 @@ internal sealed class CraftChestProxies : MonoBehaviour
     {
         Instance = this;
         bool registered = KyRpc.Register(CraftChestServer.ChestsMessage, OnChests);
-        ModLog.Verbose($"CraftChestProxies.Awake: registered {registered}");
+        bool gone = KyRpc.Register(StoolWindowServer.CraftGoneMessage, OnGone);
+        ModLog.Verbose($"CraftChestProxies.Awake: registered {registered}, gone {gone}");
+    }
+
+    /// D-044: a window took these chests; the crafting mod stops seeing them at once (a list the server sent before
+    /// is not believed for them until the grace is over).
+    internal int Gone(ZDOID ship, IReadOnlyCollection<int> slots)
+    {
+        int removed = 0;
+        foreach (int slot in slots)
+        {
+            _gone[(ship, slot)] = Time.time + StoolWindowServer.CraftGrace + 1f;
+            if (_proxies.TryGetValue((ship, slot), out CraftProxy proxy))
+            {
+                proxy.Remove();
+                _proxies.Remove((ship, slot));
+                removed++;
+            }
+        }
+
+        string chests = string.Join(" ", slots);
+        ModLog.Every("CraftChestProxies.Gone", 2d,
+            $"CraftChestProxies.Gone: ship {ship}, chests {chests}, returns {removed} removed");
+        return removed;
+    }
+
+    private void OnGone(long sender, ZPackage package)
+    {
+        ZDOID ship = package.ReadZDOID();
+        int count = package.ReadInt();
+        var slots = new List<int>();
+        for (int i = 0; i < count; i++)
+        {
+            slots.Add(package.ReadInt());
+        }
+
+        int removed = Gone(ship, slots);
+        ModLog.Verbose($"CraftChestProxies.OnGone: from {sender}, {count} chests, {removed} removed");
+    }
+
+    private bool StillGone((ZDOID, int) chest)
+    {
+        bool gone = _gone.TryGetValue(chest, out float until) && Time.time < until;
+        if (!gone)
+        {
+            _gone.Remove(chest);
+        }
+
+        ModLog.Verbose($"CraftChestProxies.StillGone: chest {chest}, returns {gone}");
+        return gone;
     }
 
     private void Update()
@@ -93,7 +146,7 @@ internal sealed class CraftChestProxies : MonoBehaviour
             int width = package.ReadInt();
             int height = package.ReadInt();
             byte[] items = package.ReadByteArray();
-            if (ModSettings.StoolCraftingOn && AzuBoxes.Present)
+            if (ModSettings.StoolCraftingOn && AzuBoxes.Present && !StillGone((ship, slot)))
             {
                 offered.Add((ship, slot));
                 if (!_proxies.TryGetValue((ship, slot), out CraftProxy proxy))
