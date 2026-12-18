@@ -101,7 +101,7 @@ internal static class BoatSizeSync
         {
             verdict = "not a server";
         }
-        else if (!BoatAdmin.IsAdmin(sender))
+        else if (!KyAdmin.IsAdmin(sender))
         {
             verdict = "refused, the sender is not an admin";
         }

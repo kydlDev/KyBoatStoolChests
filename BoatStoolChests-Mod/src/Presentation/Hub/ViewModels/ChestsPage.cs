@@ -60,7 +60,7 @@ internal static class ChestsPage
     /// The admin buttons, for the host and server admins only.
     private static void Admin(KySection admin, bool onBoat)
     {
-        bool isAdmin = ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost();
+        bool isAdmin = KyAdmin.IsLocalAdmin; // never the game's own client check: it misses bare-number admins
         if (!isAdmin)
         {
             admin.Note(Loc.T("boatstoolchests_page_admin_only"));

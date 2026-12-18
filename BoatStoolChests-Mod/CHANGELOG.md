@@ -5,6 +5,7 @@
 - Integration tests: 91
 - TestLab tests: 84
 - Visual tests: 1
+- An admin of a dedicated server gets the admin part of the F6 Chests page (the Restore button) and the confirmation when the stool chests get smaller. The check is KydlCore's `KyAdmin`, which also counts an admin written in adminlist.txt as the bare Steam number.
 - A boat chest that another mod resizes while the game runs is noticed within two seconds, in both directions: the stool chests, the F6 page and the server follow.
 - On a dedicated server without the mod that enlarges the boat chest, an admin's game tells the server the size of the boat chest. The server takes it only from an admin and keeps it, so the stool chests get the same size there.
 - General > Stool Chest Size Follows Boat Chest (default on): off keeps the stool chests at the smallest size of the boat. Items that no longer fit go into cargo crates after you confirm.

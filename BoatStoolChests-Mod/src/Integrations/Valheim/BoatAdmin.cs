@@ -76,28 +76,10 @@ internal static class BoatAdmin
         return sent;
     }
 
-    /// Server: true when the sender is an admin of this server or the host's own game.
-    internal static bool IsAdmin(long sender)
-    {
-        bool admin;
-        if (sender == ZDOMan.GetSessionID())
-        {
-            admin = ZNet.instance.LocalPlayerIsAdminOrHost();
-        }
-        else
-        {
-            ZNetPeer peer = ZNet.instance.GetPeer(sender);
-            admin = peer != null && peer.m_socket != null && ZNet.instance.IsAdmin(peer.m_socket.GetHostName());
-        }
-
-        ModLog.Every($"BoatAdmin.IsAdmin.{sender}", 5f, $"BoatAdmin.IsAdmin: sender {sender}, returns {admin}");
-        return admin;
-    }
-
     private static void OnRestore(long sender, ZPackage package)
     {
         string result = "Only admins may restore chests";
-        if (KyRpc.IsServer && IsAdmin(sender))
+        if (KyRpc.IsServer && KyAdmin.IsAdmin(sender))
         {
             ZDO ship = ZDOMan.instance.GetZDO(package.ReadZDOID());
             result = ship != null ? Restore(ship) : "That boat is not known to the server";
@@ -112,7 +94,7 @@ internal static class BoatAdmin
     private static void OnCheck(long sender, ZPackage package)
     {
         int count = -1;
-        if (KyRpc.IsServer && IsAdmin(sender))
+        if (KyRpc.IsServer && KyAdmin.IsAdmin(sender))
         {
             ZDO ship = ZDOMan.instance.GetZDO(package.ReadZDOID());
             if (ship != null && VanillaChestViews.LayoutOf(ship) != null)

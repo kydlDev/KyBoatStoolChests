@@ -51,7 +51,7 @@ internal static class StoolResize
             {
                 Decide();
             }
-            else if (shrinks && ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost())
+            else if (shrinks && KyAdmin.IsLocalAdmin)
             {
                 AskAdmin();
             }
