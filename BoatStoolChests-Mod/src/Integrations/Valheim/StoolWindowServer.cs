@@ -27,14 +27,18 @@ internal static class StoolWindowServer
     internal const string OpenedMessage = "BoatStoolChests_Opened";
     internal const string UpdateMessage = "BoatStoolChests_Update";
     internal const string CraftGoneMessage = "BoatStoolChests_CraftGone";
+    internal const string CraftGoneAckMessage = "BoatStoolChests_CraftGoneAck";
     private const float MaxDistance = 60f;
 
-    /// D-044: seconds between taking a chest away from every player's crafting and showing it in a window; a craft
-    /// clicked in that time still gets its items and the window opens without them.
+    /// D-044: the longest a window waits for the players crafting from its chests to answer that they dropped them
+    /// (a player who does not answer in time, or lags); usually the answers come after one network round trip.
     internal const float CraftGrace = 1.5f;
 
     /// D-044: chests taken by a window whose items are not shown yet (crafting may still take from them).
     private static readonly HashSet<(ZDOID Ship, int Slot)> Granting = new();
+
+    /// D-044: per chest, the players whose crafting had it and who have not answered yet that they dropped it.
+    private static readonly Dictionary<(ZDOID Ship, int Slot), HashSet<long>> Awaiting = new();
 
     internal static readonly LockBook Locks = new();
 
@@ -64,7 +68,8 @@ internal static class StoolWindowServer
         bool open = KyRpc.Register(OpenMessage, OnOpen);
         bool save = KyRpc.Register(SaveMessage, OnSave);
         bool close = KyRpc.Register(CloseMessage, OnClose);
-        ModLog.Verbose($"StoolWindowServer.Register: open {open}, save {save}, close {close}");
+        bool ack = KyRpc.Register(CraftGoneAckMessage, OnGoneAck);
+        ModLog.Verbose($"StoolWindowServer.Register: open {open}, save {save}, close {close}, ack {ack}");
     }
 
     /// A new world: locks and viewers belong to the old session.
@@ -77,6 +82,7 @@ internal static class StoolWindowServer
         Ships.Clear();
         Pending.Clear();
         Granting.Clear();
+        Awaiting.Clear();
         ModLog.Verbose($"StoolWindowServer.ResetForWorld: {viewers} viewers, {pending} unwritten saves forgotten");
     }
 
@@ -506,7 +512,7 @@ internal static class StoolWindowServer
                 {
                     // D-044: crafting loses the chests first, the overview shows them after the grace
                     taken += slots.Count;
-                    Reserve(shipId, slots);
+                    Reserve(shipId, slots, viewer);
                     ZNet.instance.StartCoroutine(UpdateLater(viewer, shipId, slots));
                 }
             }
@@ -639,7 +645,7 @@ internal static class StoolWindowServer
         {
             // D-044: crafting loses the chests first, the window gets them after the grace
             List<int> slots = result.Sections.Select(s => s.Slot).ToList();
-            Reserve(ship, slots);
+            Reserve(ship, slots, sender);
             ZNet.instance.StartCoroutine(ReplyLater(sender, ship, result, slots));
         }
         else
@@ -650,25 +656,27 @@ internal static class StoolWindowServer
         ModLog.Verbose($"StoolWindowServer.OnOpen: sender {sender}, ok {result.Ok}");
     }
 
-    /// D-044: every player's crafting drops these chests now (a message to each player, and this game's own
-    /// crafting when it hosts); until the grace ends a craft may still take from them.
-    private static int Reserve(ZDOID ship, List<int> slots)
+    /// D-044: the players whose crafting was offered these chests lately drop them now and answer (this game's own
+    /// crafting, when it hosts, drops them at once); the window waits only for those answers. Until then a craft may
+    /// still take from the chests. Returns how many players were told.
+    private static int Reserve(ZDOID ship, List<int> slots, long opener)
     {
+        long self = ZDOMan.GetSessionID();
+        var crafters = new HashSet<long>();
         foreach (int slot in slots)
         {
             Granting.Add((ship, slot));
+            var waiting = new HashSet<long>(CraftChestServer.CraftersOf(ship, slot)
+                .Where(p => p != opener && p != self));
+            Awaiting[(ship, slot)] = waiting;
+            crafters.UnionWith(waiting);
         }
 
         var package = new ZPackage();
         package.Write(ship);
         package.Write(slots.Count);
         slots.ForEach(package.Write);
-        int told = 0;
-        foreach (ZNetPeer peer in ZNet.instance.GetPeers())
-        {
-            told += KyRpc.ToPeer(peer.m_uid, CraftGoneMessage, package) ? 1 : 0;
-        }
-
+        int told = crafters.Count(peer => KyRpc.ToPeer(peer, CraftGoneMessage, package));
         if (CraftChestProxies.Instance != null)
         {
             CraftChestProxies.Instance.Gone(ship, slots);
@@ -683,8 +691,13 @@ internal static class StoolWindowServer
     /// D-044: after the grace the window gets the chests it still holds, with whatever crafting took meanwhile.
     private static IEnumerator ReplyLater(long sender, ZDOID shipId, WindowOpening first, List<int> slots)
     {
-        yield return new WaitForSeconds(CraftGrace);
-        slots.ForEach(s => Granting.Remove((shipId, s)));
+        float started = Time.time;
+        while (Time.time - started < CraftGrace && StillAwaited(shipId, slots))
+        {
+            yield return null;
+        }
+
+        EndGrace(shipId, slots, Time.time - started);
         ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
         ShipLayout layout = ship != null ? VanillaChestViews.LayoutOf(ship) : null;
         var held = slots.Where(s => Locks.HolderOf(shipId.ToString(), s) == sender).ToList();
@@ -699,8 +712,13 @@ internal static class StoolWindowServer
     /// D-044: an overview gets the chests it took over after the grace, with whatever crafting took meanwhile.
     private static IEnumerator UpdateLater(long viewer, ZDOID shipId, List<int> slots)
     {
-        yield return new WaitForSeconds(CraftGrace);
-        slots.ForEach(s => Granting.Remove((shipId, s)));
+        float started = Time.time;
+        while (Time.time - started < CraftGrace && StillAwaited(shipId, slots))
+        {
+            yield return null;
+        }
+
+        EndGrace(shipId, slots, Time.time - started);
         ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
         ShipLayout layout = ship != null ? VanillaChestViews.LayoutOf(ship) : null;
         var held = slots.Where(s => Locks.HolderOf(shipId.ToString(), s) == viewer).ToList();
@@ -710,6 +728,47 @@ internal static class StoolWindowServer
         }
 
         ModLog.Verbose($"StoolWindowServer.UpdateLater: viewer {viewer}, {held.Count} of {slots.Count} still held");
+    }
+
+    /// D-044: true while a player whose crafting had one of the chests has not answered that it dropped it.
+    private static bool StillAwaited(ZDOID shipId, List<int> slots)
+    {
+        bool waiting = slots.Any(s => Awaiting.TryGetValue((shipId, s), out HashSet<long> peers) && peers.Count > 0);
+        ModLog.Every($"StoolWindowServer.StillAwaited.{shipId}", 1d,
+            $"StoolWindowServer.StillAwaited: ship {shipId}, {slots.Count} chests, returns {waiting}");
+        return waiting;
+    }
+
+    /// D-044: crafting may no longer take from the chests; the time the window waited goes into the log.
+    private static void EndGrace(ZDOID shipId, List<int> slots, float waited)
+    {
+        int unanswered = slots.Sum(s => Awaiting.TryGetValue((shipId, s), out HashSet<long> p) ? p.Count : 0);
+        foreach (int slot in slots)
+        {
+            Granting.Remove((shipId, slot));
+            Awaiting.Remove((shipId, slot));
+        }
+
+        ModLog.Every($"StoolWindowServer.EndGrace.{shipId}", 1d,
+            $"StoolWindowServer.EndGrace: ship {shipId}, waited {waited:0.000} s, {unanswered} players did not answer");
+    }
+
+    /// D-044: a player's crafting dropped the chests: it no longer holds up the window.
+    private static void OnGoneAck(long sender, ZPackage package)
+    {
+        ZDOID ship = package.ReadZDOID();
+        int count = package.ReadInt();
+        int answered = 0;
+        for (int i = 0; i < count; i++)
+        {
+            int slot = package.ReadInt();
+            if (Awaiting.TryGetValue((ship, slot), out HashSet<long> peers) && peers.Remove(sender))
+            {
+                answered++;
+            }
+        }
+
+        ModLog.Verbose($"StoolWindowServer.OnGoneAck: sender {sender}, ship {ship}, {answered} of {count} answered");
     }
 
     /// D-044: a craft may take from the chest: nobody's window holds it, the asking player's own window does, its

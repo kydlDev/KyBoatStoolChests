@@ -68,7 +68,13 @@ internal sealed class CraftChestProxies : MonoBehaviour
         }
 
         int removed = Gone(ship, slots);
-        ModLog.Verbose($"CraftChestProxies.OnGone: from {sender}, {count} chests, {removed} removed");
+        // D-044: the answer comes after every craft this PC sent before (one player's messages stay in order)
+        var answer = new ZPackage();
+        answer.Write(ship);
+        answer.Write(slots.Count);
+        slots.ForEach(answer.Write);
+        bool sent = KyRpc.ToServer(StoolWindowServer.CraftGoneAckMessage, answer);
+        ModLog.Verbose($"CraftChestProxies.OnGone: from {sender}, {count} chests, {removed} removed, answered {sent}");
     }
 
     private bool StillGone((ZDOID, int) chest)

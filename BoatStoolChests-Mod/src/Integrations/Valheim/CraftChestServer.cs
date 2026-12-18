@@ -22,6 +22,27 @@ internal static class CraftChestServer
     internal const string PutMessage = "BoatStoolChests_CraftPut";
     internal const float Range = 100f;
 
+    /// D-044: how long a player counts as crafting from a chest after the server offered it (the list is asked for
+    /// twice a second while crafting from stool chests is on).
+    private const float OfferMemory = 2f;
+
+    /// D-044: per chest, the players it was offered to and when.
+    private static readonly Dictionary<(ZDOID Ship, int Slot), Dictionary<long, float>> Offered = new();
+
+    /// D-044: the players whose crafting may have this chest now (offered within the last two seconds).
+    internal static List<long> CraftersOf(ZDOID ship, int slot)
+    {
+        var crafters = new List<long>();
+        if (Offered.TryGetValue((ship, slot), out Dictionary<long, float> peers))
+        {
+            crafters.AddRange(peers.Where(p => Time.time - p.Value <= OfferMemory).Select(p => p.Key));
+        }
+
+        ModLog.Every($"CraftChestServer.CraftersOf.{ship}.{slot}", 1d,
+            $"CraftChestServer.CraftersOf: ship {ship}, chest {slot}, returns {crafters.Count} players");
+        return crafters;
+    }
+
     internal static void Register()
     {
         bool list = KyRpc.Register(ListMessage, OnList);
@@ -61,6 +82,13 @@ internal static class CraftChestServer
                 if (items != null && BoatSlots.Read(items).Count > 0)
                 {
                     hidden.Add((slot, layout.Sizes[slot], items));
+                    if (!Offered.TryGetValue((ship.m_uid, slot), out Dictionary<long, float> peers))
+                    {
+                        peers = new Dictionary<long, float>();
+                        Offered[(ship.m_uid, slot)] = peers;
+                    }
+
+                    peers[peer] = Time.time;
                 }
             }
         }
