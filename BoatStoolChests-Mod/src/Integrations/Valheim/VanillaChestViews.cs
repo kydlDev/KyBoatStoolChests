@@ -326,7 +326,7 @@ internal sealed class ShipLayout
     {
         List<Chair> stools = BoatIdentity.GetStools(prefab);
         var sizes = new List<SlotSize> { new(boat.x, boat.y) };
-        bool follow = ModSettings.StoolSizeFollowsBoat;
+        bool follow = StoolResize.Follows; // D-048: the server keeps the old sizes until an admin confirms
         sizes.AddRange(stools.Select(_ => new SlotSize(ChestSize.Width(boat.x, prefabChest.x, follow),
             ChestSize.Height(boat.y, prefabChest.y, follow))));
         Transform root = prefab.transform;

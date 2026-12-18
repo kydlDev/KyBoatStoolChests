@@ -48,6 +48,7 @@ internal sealed class StoolChestsFeature : IFeature
         _host.AddComponent<BoatSizeWatcher>();
         BoatAdmin.Register();
         BoatSizeSync.Register();
+        StoolResize.Register(); // D-048: the admin's yes for smaller stool chests
         StoolWindowServer.Register();
         StoolWindowClient.Register();
         HubTabs.AddChestsTab();

@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.0.0
-- Unit tests: 161
+- Unit tests: 156
 - Integration tests: 91
 - TestLab tests: 84
 - Visual tests: 1
@@ -12,7 +12,8 @@
 - An admin of a dedicated server gets the admin part of the F6 Chests page (the Restore button) and the confirmation when the stool chests get smaller. The check is KydlCore's `KyAdmin`, which also counts an admin written in adminlist.txt as the bare Steam number.
 - A boat chest that another mod resizes while the game runs is noticed within two seconds, in both directions: the stool chests, the F6 page and the server follow.
 - On a dedicated server without the mod that enlarges the boat chest, an admin's game tells the server the size of the boat chest. The server takes it only from an admin and keeps it, so the stool chests get the same size there.
-- General > Stool Chest Size Follows Boat Chest (default on): off keeps the stool chests at the smallest size of the boat. Items that no longer fit go into cargo crates after you confirm.
+- General > Stool Chest Size Follows Boat Chest (default on): off keeps the stool chests at the smallest size of the boat. Items that no longer fit go into cargo crates after you confirm. On a server nothing changes before the admin who switched it answers yes; answering no switches it back and nothing moved.
+- AzuContainerSizes: changing a boat chest's size while playing now lasts. AzuContainerSizes resizes only the chest's inventory, and the game puts that back to the chest's own size every time the boat moves; the boat chests of the supported boats now keep the new size. The stool chests follow the boat chest's own size, no longer the rows an item happens to sit in.
 - General > Enable Stool Chest Crafting is always in the config; it only works while a mod that crafts from chests is active.
 - General > Deposit Order: items stored without a chosen cell go to the first free cell from the top (default), from the bottom, or as the game decides.
 - The key that opens a stool chest is your own setting (Controls > Open Stool Chest Key, default Shift+E).

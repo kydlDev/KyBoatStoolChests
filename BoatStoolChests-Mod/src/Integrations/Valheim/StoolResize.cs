@@ -17,24 +17,81 @@ namespace BoatStoolChests.Integrations.Valheim;
 ///     chests smaller. When a chest holds more stacks than the smaller size has cells, the player is asked first; on
 ///     yes the stacks beyond the last cell go into cargo crates that float where the boat is (never deleted), on no the
 ///     setting goes back. The host or single player is asked with the exact count. On a server the admin who changes
-///     the setting is asked (without a count, the client has no chests); the dedicated server applies the synced value.
+///     the setting is asked (without a count, the client has no chests). D-048 (user 2026-12-18): the server keeps
+///     the old sizes until that admin answers yes (<see cref="ConfirmRpc" />); a no switches the setting back and
+///     nothing moved.
 /// </summary>
 internal static class StoolResize
 {
+    internal const string ConfirmRpc = "BoatStoolChests_ResizeConfirm";
     private static bool _quiet;
     private static bool _last = true;
     private static bool _spillDue = true; // D-046: once at start too, for chests a smaller boat chest left too big
 
-    /// An admin on a server changed the setting: the server holds the chests and applies it, the admin confirms.
+    /// D-048: the value the server sizes the stool chests with; null = the setting itself.
+    private static bool? _follows;
+
+    /// D-048: whether the stool chests follow the boat chest now. On the server it stays on after the setting went
+    /// off until an admin confirmed (the items would otherwise go into crates before the answer).
+    internal static bool Follows
+    {
+        get
+        {
+            bool follows = _follows ?? ModSettings.StoolSizeFollowsBoat;
+            ModLog.Every("StoolResize.Follows", 10d, $"StoolResize.Follows: held {_follows?.ToString() ?? "no"}, " +
+                                                     $"returns {follows}");
+            return follows;
+        }
+    }
+
+    /// Registers the admin's answer (feature Start); true when it is known.
+    internal static bool Register()
+    {
+        bool known = KyRpc.Register(ConfirmRpc, OnConfirm);
+        ModLog.Verbose($"StoolResize.Register: returns {known}");
+        return known;
+    }
+
+    /// An admin on a server changed the setting: the server holds the chests and keeps the old sizes until the admin
+    /// answers; yes tells the server, no switches the setting back.
     private static void AskAdmin()
     {
         UnifiedPopup.Push(new YesNoPopup(Loc.T("boatstoolchests_resize_title"), Loc.T("boatstoolchests_resize_admin"),
-            UnifiedPopup.Pop, () =>
+            () =>
+            {
+                UnifiedPopup.Pop();
+                bool sent = KyRpc.ToServer(ConfirmRpc, new ZPackage());
+                ModLog.Info($"StoolResize: the admin confirmed the smaller stool chests, sent to the server {sent}");
+            }, () =>
             {
                 UnifiedPopup.Pop();
                 Revert();
             }, false));
         ModLog.Verbose($"StoolResize.AskAdmin: asked, last value {_last}");
+    }
+
+    /// D-048, server: an admin answered yes; the smaller sizes count now and the overflow goes into crates.
+    private static void OnConfirm(long sender, ZPackage package)
+    {
+        bool admin = KyRpc.IsServer && KyAdmin.IsAdmin(sender);
+        bool due = admin && !ModSettings.StoolSizeFollowsBoat && Follows;
+        if (due)
+        {
+            Confirmed();
+        }
+
+        ModLog.Info($"StoolResize: confirmation from {sender}, admin {admin}, applied {due}");
+    }
+
+    /// D-048, server: the setting is off and confirmed: sizes without the boat chest, overflow into crates.
+    private static int Confirmed()
+    {
+        _follows = null;
+        VanillaChestViews.ResetLayouts();
+        List<(ZDO Ship, int Slot, List<ItemDrop.ItemData> Stacks)> over = Overflowing();
+        int crates = over.Count > 0 ? Apply(over) : 0;
+        ModLog.Info($"StoolResize: smaller stool chests confirmed, {over.Count} chest(s) over, {crates} crate(s)");
+        return crates;
     }
 
     /// Reacts to a changed setting: only Stool Chest Size Follows Boat Chest matters here.
@@ -50,7 +107,7 @@ internal static class StoolResize
             bool world = ZNet.instance != null && ZNet.instance.IsServer() && ZDOMan.instance != null;
             if (world)
             {
-                Decide();
+                Decide(now);
             }
             else if (shrinks && KyAdmin.IsLocalAdmin)
             {
@@ -107,27 +164,38 @@ internal static class StoolResize
         return (kept, overflow);
     }
 
-    private static void Decide()
+    /// Server: the setting changed. On: the stool chests follow the boat chest again (they only grow). Off: when an
+    /// item would lose its cell the old sizes stay until somebody confirms (D-048): the host gets the question with
+    /// the count, a dedicated server waits for the admin's yes from the client.
+    private static void Decide(bool now)
     {
-        List<(ZDO Ship, int Slot, List<ItemDrop.ItemData> Stacks)> over = Overflowing();
+        _follows = null;
+        VanillaChestViews.ResetLayouts();
+        List<(ZDO Ship, int Slot, List<ItemDrop.ItemData> Stacks)> over =
+            now ? new List<(ZDO, int, List<ItemDrop.ItemData>)>() : Overflowing();
         int stacks = over.Sum(o => o.Stacks.Count);
         bool dedicated = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
         if (over.Count == 0)
         {
             ModLog.Info($"StoolResize: the stool chests changed size, {over.Count} chests over, every item has a cell");
         }
-        else if (dedicated || !UnifiedPopup.IsAvailable())
-        {
-            ModLog.Warn($"StoolResize: the admin confirmed on the client, {stacks} stack(s) of {over.Count} " +
-                        "chest(s) go into cargo crates");
-            Apply(over);
-        }
         else
         {
-            Ask(over, stacks);
+            // nothing moves before the answer: the sizes stay as they were
+            _follows = true;
+            VanillaChestViews.ResetLayouts();
+            if (dedicated || !UnifiedPopup.IsAvailable())
+            {
+                ModLog.Warn($"StoolResize: {stacks} stack(s) of {over.Count} chest(s) would go into cargo crates, " +
+                            "the old sizes stay until the admin who switched the setting answers yes");
+            }
+            else
+            {
+                Ask(over, stacks);
+            }
         }
 
-        ModLog.Verbose($"StoolResize.Decide: {over.Count} chests over, {stacks} stacks");
+        ModLog.Verbose($"StoolResize.Decide: now {now}, {over.Count} chests over, {stacks} stacks");
     }
 
     private static void Ask(List<(ZDO Ship, int Slot, List<ItemDrop.ItemData> Stacks)> over, int stacks)
@@ -138,7 +206,7 @@ internal static class StoolResize
             () =>
             {
                 UnifiedPopup.Pop();
-                Apply(over);
+                Confirmed();
             },
             () =>
             {
@@ -154,6 +222,7 @@ internal static class StoolResize
         ModSettings.StoolSizeFollows.Value = true;
         _last = true;
         _quiet = false;
+        _follows = null;
         VanillaChestViews.ResetLayouts();
         bool follows = ModSettings.StoolSizeFollows.Value;
         ModLog.Info($"StoolResize: declined, Stool Chest Size Follows Boat Chest is {follows}");
