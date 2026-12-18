@@ -57,7 +57,7 @@ internal static class CraftChestServer
         {
             if (slot != shown && Free(ship.m_uid, slot, peer) && !VanillaChestViews.Blocked(ship, slot))
             {
-                byte[] items = ship.GetByteArray(BoatSlots.SlotHash(slot));
+                byte[] items = StoolWindowServer.Current(ship, slot);
                 if (items != null && BoatSlots.Read(items).Count > 0)
                 {
                     hidden.Add((slot, layout.Sizes[slot], items));
@@ -78,7 +78,7 @@ internal static class CraftChestServer
         if (layout != null && slot >= 0 && slot < layout.Sizes.Count && Near(peer, ship) &&
             slot != ship.GetInt(BoatSlots.ShownHash))
         {
-            List<ItemDrop.ItemData> items = BoatSlots.Read(ship.GetByteArray(BoatSlots.SlotHash(slot)));
+            List<ItemDrop.ItemData> items = BoatSlots.Read(StoolWindowServer.Current(ship, slot));
             foreach (CraftStack want in taken)
             {
                 int left = want.Amount;
@@ -117,7 +117,7 @@ internal static class CraftChestServer
             slot != ship.GetInt(BoatSlots.ShownHash))
         {
             SlotSize size = layout.Sizes[slot];
-            List<ItemDrop.ItemData> items = BoatSlots.Read(ship.GetByteArray(BoatSlots.SlotHash(slot)));
+            List<ItemDrop.ItemData> items = BoatSlots.Read(StoolWindowServer.Current(ship, slot));
             items.AddRange(added);
             byte[] laid = BoatSlots.Layout(items, new[] { size })[0];
             List<ItemDrop.ItemData> all = BoatSlots.Read(laid);

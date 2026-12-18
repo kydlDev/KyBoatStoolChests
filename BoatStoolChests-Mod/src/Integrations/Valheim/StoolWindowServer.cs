@@ -245,11 +245,40 @@ internal static class StoolWindowServer
     }
 
     /// Server code changed a chest: stored, and whoever has it open gets the new content.
+    /// D-043: a chest a window holds, whose save waits, or while a player has the boat chest open keeps the change
+    /// with the waiting saves (written on close / when the boat chest is free); otherwise it goes into the boat now.
     internal static void Store(ZDO ship, ShipLayout layout, int slot, byte[] items)
     {
-        Write(ship, layout, slot, items);
+        string key = ship.m_uid.ToString();
+        bool held = Locks.HolderOf(key, slot) != LockBook.NoHolder;
+        bool waits = held || Pending.ContainsKey((ship.m_uid, slot)) || ship.GetInt(ZDOVars.s_inUse) == 1;
+        if (waits)
+        {
+            Pending[(ship.m_uid, slot)] = items;
+            if (!held)
+            {
+                Locks.TryAcquire(key, slot, WaitingHolder);
+            }
+        }
+        else
+        {
+            Write(ship, layout, slot, items);
+        }
+
         PushToHolders(ship, layout, slot, LockBook.NoHolder);
-        ModLog.Verbose($"StoolWindowServer.Store: ship {ship.m_uid}, slot {slot}");
+        ModLog.Every($"StoolWindowServer.Store.{ship.m_uid}.{slot}", 2d,
+            $"StoolWindowServer.Store: ship {ship.m_uid}, chest {slot}, {BoatSlots.Read(items).Count} stacks, " +
+            $"held {held}, waits {waits}");
+    }
+
+    /// What a hidden chest holds now for server code (crafting): a save not written yet, else the boat's bytes.
+    internal static byte[] Current(ZDO ship, int slot)
+    {
+        bool waiting = Pending.TryGetValue((ship.m_uid, slot), out byte[] saved);
+        byte[] bytes = waiting ? saved : ship.GetByteArray(BoatSlots.SlotHash(slot));
+        ModLog.Verbose($"StoolWindowServer.Current: ship {ship.m_uid}, chest {slot}, waiting save {waiting}, " +
+                       $"returns {bytes?.Length ?? 0} bytes");
+        return bytes;
     }
 
     /// The player closed the window: everything they held on the boat is free again.
