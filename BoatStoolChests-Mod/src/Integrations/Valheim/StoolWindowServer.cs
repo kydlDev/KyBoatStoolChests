@@ -32,8 +32,19 @@ internal static class StoolWindowServer
     /// Peers that tests pretend to be: they are never seen as gone and get no network messages.
     internal static readonly HashSet<long> Pretended = new();
 
+    /// Holder of a chest whose window closed while a player had the boat chest open: its save waits (D-043).
+    internal const long WaitingHolder = -2;
+
     private static readonly Dictionary<string, ZDOID> Ships = new();
     private static readonly Dictionary<long, (ZDOID Ship, int View)> Viewers = new();
+
+    /// D-043 (user 2026-12-18): what a window saved, kept on the server and written into the boat once, when the
+    /// window closes and nobody has the boat chest open (a write while it is open could replace that player's
+    /// newest change, the game keeps one copy of the whole boat).
+    private static readonly Dictionary<(ZDOID Ship, int Slot), byte[]> Pending = new();
+
+    /// The window saves not written into a boat yet.
+    internal static int PendingSaves => Pending.Count;
 
     /// The number of windows open on the server's books.
     internal static int OpenWindows => Viewers.Count;
@@ -51,10 +62,12 @@ internal static class StoolWindowServer
     internal static void ResetForWorld()
     {
         int viewers = Viewers.Count;
+        int pending = Pending.Count;
         Locks.Clear();
         Viewers.Clear();
         Ships.Clear();
-        ModLog.Verbose($"StoolWindowServer.ResetForWorld: {viewers} viewers forgotten");
+        Pending.Clear();
+        ModLog.Verbose($"StoolWindowServer.ResetForWorld: {viewers} viewers, {pending} unwritten saves forgotten");
     }
 
     /// Answers a request to open view (a chest slot, or -1 for the mast overview) of the ship.
@@ -103,6 +116,12 @@ internal static class StoolWindowServer
             List<int> wanted = view == LockBook.MastView
                 ? Enumerable.Range(0, layout.Sizes.Count).ToList()
                 : new List<int> { view };
+            foreach (int slot in wanted)
+            {
+                // D-043: a chest whose save waits opens with that save, the new window takes it over
+                Locks.Release(key, slot, WaitingHolder);
+            }
+
             var taken = wanted.Where(s => !Busy(ship, s) && Locks.TryAcquire(key, s, peer)).ToList();
             if (taken.Count == 0)
             {
@@ -162,9 +181,12 @@ internal static class StoolWindowServer
             SlotSize room = slot == ship.GetInt(BoatSlots.ShownHash) ? layout.Sizes[0] : layout.Sizes[slot];
             if (Fits(items, room))
             {
-                Write(ship, layout, slot, items);
-                PushToHolders(ship, layout, slot, peer);
+                // D-043: kept until the window closes, then written once
+                Pending[(ship.m_uid, slot)] = items;
                 saved = true;
+                ModLog.Every($"StoolWindowServer.Save.{shipId}.{slot}", 2d,
+                    $"StoolWindowServer.Save: ship {shipId}, chest {slot}, {BoatSlots.Read(items).Count} stacks " +
+                    "kept until the window closes");
             }
             else
             {
@@ -235,9 +257,115 @@ internal static class StoolWindowServer
     {
         List<int> freed = Locks.ReleaseShip(shipId.ToString(), peer);
         Viewers.Remove(peer);
-        TidyFreed(shipId, freed);
+        List<int> free = Settle(shipId, freed, false);
+        TidyFreed(shipId, free);
         Rebalance(shipId);
-        ModLog.Verbose($"StoolWindowServer.Close: peer {peer}, ship {shipId}, {freed.Count} chests freed");
+        ModLog.Verbose($"StoolWindowServer.Close: peer {peer}, ship {shipId}, {freed.Count} chests freed, " +
+                       $"{free.Count} written or unchanged");
+    }
+
+    /// D-043: the saves of the closed chests go into the boat now; while a player has the boat chest open (or the
+    /// boat is unknown) they wait under <see cref="WaitingHolder" />, so nobody opens or crafts from the old items.
+    /// <paramref name="force" /> writes even then (the boat breaks, the world is saved, the sizes change). Returns
+    /// the chests that are free now.
+    private static List<int> Settle(ZDOID shipId, List<int> slots, bool force)
+    {
+        ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
+        ShipLayout layout = ship != null ? VanillaChestViews.LayoutOf(ship) : null;
+        bool safe = layout != null && (force || ship.GetInt(ZDOVars.s_inUse) != 1);
+        string key = shipId.ToString();
+        var free = new List<int>();
+        foreach (int slot in slots)
+        {
+            if (!Pending.TryGetValue((shipId, slot), out byte[] items))
+            {
+                free.Add(slot);
+            }
+            else if (safe)
+            {
+                Pending.Remove((shipId, slot));
+                Locks.Release(key, slot, WaitingHolder);
+                Write(ship, layout, slot, items);
+                free.Add(slot);
+            }
+            else
+            {
+                Locks.TryAcquire(key, slot, WaitingHolder);
+            }
+        }
+
+        ModLog.Every($"StoolWindowServer.Settle.{shipId}", 1d,
+            $"StoolWindowServer.Settle: ship {shipId}, {slots.Count} chests, force {force}, boat chest free {safe}, " +
+            $"returns {free.Count} free, {Pending.Count} saves still waiting");
+        return free;
+    }
+
+    /// Saves that waited for the boat chest: written once nobody has it open (twice a second, and before the boat
+    /// chest opens for somebody). Returns how many were written.
+    internal static int SettleWaiting(ZDOID shipId)
+    {
+        string key = shipId.ToString();
+        var waiting = Pending.Keys.Where(p => p.Ship == shipId && !WindowOpen(key, p.Slot)).Select(p => p.Slot)
+            .ToList();
+        int before = Pending.Count;
+        List<int> free = waiting.Count > 0 ? Settle(shipId, waiting, false) : new List<int>();
+        if (free.Count > 0)
+        {
+            TidyFreed(shipId, free);
+            Rebalance(shipId);
+        }
+
+        int written = before - Pending.Count;
+        ModLog.Every($"StoolWindowServer.SettleWaiting.{shipId}", 2d,
+            $"StoolWindowServer.SettleWaiting: ship {shipId}, {waiting.Count} waiting, returns {written} written");
+        return written;
+    }
+
+    /// True while a player's window holds the chest (its saves keep coming until it closes).
+    private static bool WindowOpen(string key, int slot)
+    {
+        long holder = Locks.HolderOf(key, slot);
+        bool open = holder != WaitingHolder && holder != LockBook.NoHolder;
+        ModLog.Verbose($"StoolWindowServer.WindowOpen: slot {slot}, holder {holder}, returns {open}");
+        return open;
+    }
+
+    /// Writes every save of the boat now, also those of windows still open (the boat breaks, the world is saved
+    /// while nobody uses the boat chest, the stool sizes change). Returns how many were written.
+    internal static int SettleShip(ZDO ship, bool force)
+    {
+        List<int> slots = Pending.Keys.Where(p => p.Ship == ship.m_uid).Select(p => p.Slot).ToList();
+        int before = Pending.Count;
+        if (slots.Count > 0)
+        {
+            Settle(ship.m_uid, slots, force);
+        }
+
+        // a window that is still open keeps its lock and saves again; a waiting lock without a save goes
+        foreach (int slot in slots.Where(s => !Pending.ContainsKey((ship.m_uid, s))))
+        {
+            Locks.Release(ship.m_uid.ToString(), slot, WaitingHolder);
+        }
+
+        int written = before - Pending.Count;
+        ModLog.Every($"StoolWindowServer.SettleShip.{ship.m_uid}", 2d,
+            $"StoolWindowServer.SettleShip: ship {ship.m_uid}, force {force}, returns {written} written");
+        return written;
+    }
+
+    /// The world is saved: every save of a boat whose chest nobody has open goes into the boat first (D-043).
+    internal static int SettleForWorldSave()
+    {
+        int written = 0;
+        foreach (ZDOID shipId in Pending.Keys.Select(p => p.Ship).Distinct().ToList())
+        {
+            ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
+            written += ship != null ? SettleShip(ship, false) : 0;
+        }
+
+        ModLog.Every("StoolWindowServer.SettleForWorldSave", 2d,
+            $"StoolWindowServer.SettleForWorldSave: returns {written} written, {Pending.Count} still waiting");
+        return written;
     }
 
     /// True while a player has the mast overview of the ship open (nothing is tidied then, D-010).
@@ -266,9 +394,9 @@ internal static class StoolWindowServer
     /// Twice a second: chests held by players who left are freed, and overviews take over what is free now.
     internal static void Tick(ICollection<long> connected)
     {
-        if (Locks.HasAny || Viewers.Count > 0)
+        if (Locks.HasAny || Viewers.Count > 0 || Pending.Count > 0)
         {
-            HashSet<long> alive = new(connected.Concat(Pretended));
+            HashSet<long> alive = new(connected.Concat(Pretended)) { WaitingHolder };
             foreach (long gone in Viewers.Keys.Where(p => !alive.Contains(p)).ToList())
             {
                 Close(gone, Viewers[gone].Ship);
@@ -279,6 +407,11 @@ internal static class StoolWindowServer
             foreach (ZDOID ship in Viewers.Values.Select(v => v.Ship).Distinct().ToList())
             {
                 Rebalance(ship);
+            }
+
+            foreach (ZDOID ship in Pending.Keys.Select(p => p.Ship).Distinct().ToList())
+            {
+                SettleWaiting(ship);
             }
 
             ModLog.Every("StoolWindowServer.Tick", RuleLog.DetailSeconds,
@@ -378,6 +511,22 @@ internal static class StoolWindowServer
             {
                 bytes.Add(ship.GetByteArray(s == shown ? ZDOVars.s_items : BoatSlots.SlotHash(s)));
             }
+        }
+
+        // D-043: a save not written into the boat yet is what the chest holds
+        int waiting = 0;
+        for (int s = 0; s < bytes.Count; s++)
+        {
+            if (Pending.TryGetValue((ship.m_uid, s), out byte[] saved))
+            {
+                bytes[s] = saved;
+                waiting++;
+            }
+        }
+
+        if (waiting > 0)
+        {
+            ModLog.Verbose($"StoolWindowServer.SlotBytes: {waiting} chests from saves not written yet");
         }
 
         ModLog.Verbose($"StoolWindowServer.SlotBytes: ship {ship.m_uid}, shown {shown}, returns {bytes.Count} chests");

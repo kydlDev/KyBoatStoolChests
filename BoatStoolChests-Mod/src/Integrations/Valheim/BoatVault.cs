@@ -140,6 +140,7 @@ internal static class BoatVault
         ShipLayout layout = ZNet.instance != null && ZNet.instance.IsServer() ? VanillaChestViews.LayoutOf(zdo) : null;
         if (layout != null)
         {
+            StoolWindowServer.SettleShip(zdo, true); // D-043: what open windows saved goes into the crates too
             List<(int Slot, byte[] Bytes, SlotSize Size)> hidden = BoatSlots.Hidden(zdo, layout.Sizes);
             if (hidden.Count > 0)
             {

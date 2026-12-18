@@ -67,6 +67,7 @@ internal static class StoolResize
         foreach (ZDO ship in BoatHistory.Ships())
         {
             ShipLayout layout = VanillaChestViews.LayoutOf(ship);
+            StoolWindowServer.SettleShip(ship, true); // D-043: saves of stool windows count
             List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(ship, layout.Sizes);
             for (int slot = 1; slot < slots.Count; slot++)
             {

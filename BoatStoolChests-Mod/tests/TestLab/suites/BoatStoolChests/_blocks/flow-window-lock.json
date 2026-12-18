@@ -163,7 +163,8 @@
                       "args":  {
                                    "ship":  "ship"
                                },
-                      "contains":  "stool0 Resin 4"
+                      "notContains":  "stool0 Resin 4",
+                      "label":  "D-043: the save waits on the server while the window is open"
                   },
                   {
                       "do":  "hook",
@@ -173,6 +174,15 @@
                                    "ship":  "ship"
                                },
                       "expect":  "closed"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.s1.state",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "contains":  "stool0 Resin 4",
+                      "label":  "D-043: closing the window writes the save into the boat"
                   },
                   {
                       "do":  "hook",

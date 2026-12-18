@@ -15,6 +15,11 @@ internal static class WorldSavePatch
     [HarmonyPrefix]
     private static void Prefix()
     {
+        if (ZNet.instance != null && ZNet.instance.IsServer())
+        {
+            StoolWindowServer.SettleForWorldSave(); // D-043: saves of stool windows go into the boats first
+        }
+
         BoatHistory.OnWorldSave();
         ModLog.Verbose(
             $"WorldSavePatch.Prefix: world save prepared, server {ZNet.instance != null && ZNet.instance.IsServer()}");

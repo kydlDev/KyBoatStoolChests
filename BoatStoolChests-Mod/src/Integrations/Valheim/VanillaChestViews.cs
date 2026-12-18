@@ -89,6 +89,7 @@ internal static class VanillaChestViews
         ShipLayout layout = ship != null ? LayoutOf(ship) : null;
         if (layout != null && ship.GetInt(ZDOVars.s_inUse) != 1)
         {
+            StoolWindowServer.SettleWaiting(ship.m_uid); // D-043: nobody has the chest open, waiting saves go in now
             BoatLedger.Track(ship);
             int view = ViewFor(sender, ship, layout);
             int shown = ship.GetInt(BoatSlots.ShownHash);
