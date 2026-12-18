@@ -23,6 +23,7 @@ internal static class StoolResize
 {
     private static bool _quiet;
     private static bool _last = true;
+    private static bool _spillDue = true; // D-046: once at start too, for chests a smaller boat chest left too big
 
     /// An admin on a server changed the setting: the server holds the chests and applies it, the admin confirms.
     private static void AskAdmin()
@@ -158,7 +159,7 @@ internal static class StoolResize
         ModLog.Info($"StoolResize: declined, Stool Chest Size Follows Boat Chest is {follows}");
     }
 
-    private static void Apply(List<(ZDO Ship, int Slot, List<ItemDrop.ItemData> Stacks)> over)
+    private static int Apply(List<(ZDO Ship, int Slot, List<ItemDrop.ItemData> Stacks)> over)
     {
         int crates = 0;
         foreach (IGrouping<ZDO, (ZDO Ship, int Slot, List<ItemDrop.ItemData> Stacks)> group in
@@ -168,6 +169,39 @@ internal static class StoolResize
         }
 
         ModLog.Info($"StoolResize: {over.Count} chest(s) made smaller, {crates} cargo crate(s) made");
+        return crates;
+    }
+
+    /// D-046 (user 2026-12-18): the boat chest got smaller (an admin's report, or the host's own chest) and the
+    /// stool chests follow it: the server checks them on its next tick. Nobody is asked: the boat chest is already
+    /// smaller, and items beyond the cells would only sit in rows the chest does not have.
+    internal static bool SpillSoon(string why)
+    {
+        bool due = ZNet.instance != null && ZNet.instance.IsServer();
+        _spillDue |= due;
+        ModLog.Info($"StoolResize: stool chest sizes changed ({why}), overflow check due {due}");
+        return due;
+    }
+
+    /// D-046: twice a second on the server: when a size change is due, the stacks beyond a stool chest's cells go
+    /// into cargo crates at the boat (never deleted). Returns the number of crates made.
+    internal static int SpillIfDue()
+    {
+        int crates = 0;
+        if (_spillDue && ZNet.instance != null && ZNet.instance.IsServer() && ZDOMan.instance != null)
+        {
+            _spillDue = false;
+            List<(ZDO Ship, int Slot, List<ItemDrop.ItemData> Stacks)> over = Overflowing();
+            if (over.Count > 0)
+            {
+                ModLog.Warn($"StoolResize: the stool chests got smaller, {over.Sum(o => o.Stacks.Count)} stack(s) " +
+                            $"of {over.Count} chest(s) go into cargo crates");
+                crates = Apply(over);
+            }
+        }
+
+        ModLog.Every("StoolResize.SpillIfDue", 10d, $"StoolResize.SpillIfDue: due {_spillDue}, returns {crates}");
+        return crates;
     }
 
     private static int Move(ZDO ship, List<int> slotsOver)
@@ -185,6 +219,7 @@ internal static class StoolResize
 
         BoatSlots.WriteAll(ship, layout.Sizes, slots);
         BoatLedger.Confirm(ship, slotsOver);
+        StoolWindowServer.Refresh(ship, layout, slotsOver); // an open window shows the smaller chest at once
         int crates = CrateDropper.Drop(ship.GetPosition(), inventories);
         ModLog.Verbose($"StoolResize.Move: ship {ship.m_uid}, {slotsOver.Count} chests, returns {crates} crates");
         return crates;

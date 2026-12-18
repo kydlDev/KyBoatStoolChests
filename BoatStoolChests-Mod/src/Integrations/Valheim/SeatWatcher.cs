@@ -42,6 +42,7 @@ internal sealed class SeatWatcher : MonoBehaviour
             }
 
             StoolWindowServer.Tick(connected);
+            StoolResize.SpillIfDue(); // D-046: stacks beyond a smaller stool chest go into cargo crates
 
             if (Player.m_localPlayer != null)
             {

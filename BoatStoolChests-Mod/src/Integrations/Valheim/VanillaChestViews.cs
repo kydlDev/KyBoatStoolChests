@@ -288,6 +288,7 @@ internal static class VanillaChestViews
                 layout = ShipLayout.From(own, size, StoolChestSize.ReadBoatChest(own));
                 Layouts[prefabHash] = layout;
                 ModLog.State("boat chest size", "prefab", $"{size.x}x{size.y}", $"ship {ship.m_uid}");
+                StoolResize.SpillSoon($"the boat chest is {size.x}x{size.y} now"); // D-046, server only
             }
         }
 

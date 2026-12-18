@@ -287,6 +287,20 @@ internal static class StoolWindowServer
             $"held {held}, waits {waits}");
     }
 
+    /// D-046: server code rewrote these chests in the boat: whoever has them open gets the new content.
+    internal static int Refresh(ZDO ship, ShipLayout layout, IEnumerable<int> slots)
+    {
+        int count = 0;
+        foreach (int slot in slots)
+        {
+            PushToHolders(ship, layout, slot, LockBook.NoHolder);
+            count++;
+        }
+
+        ModLog.Verbose($"StoolWindowServer.Refresh: ship {ship.m_uid}, returns {count} chests pushed");
+        return count;
+    }
+
     /// What a hidden chest holds now for server code (crafting): a save not written yet, else the boat's bytes.
     internal static byte[] Current(ZDO ship, int slot)
     {

@@ -127,6 +127,7 @@ internal static class BoatSizeSync
             Reported[prefabHash] = size;
             Save();
             VanillaChestViews.ResetLayouts();
+            StoolResize.SpillSoon($"an admin reported the boat chest as {size.Width}x{size.Height}");
         }
 
         ModLog.Verbose($"BoatSizeSync.Take: prefab {prefabHash}, size {size.Width}x{size.Height}, returns {changed}");
