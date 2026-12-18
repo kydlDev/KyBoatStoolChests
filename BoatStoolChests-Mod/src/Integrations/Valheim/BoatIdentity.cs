@@ -77,6 +77,7 @@ internal static class BoatIdentity
             {
                 id = ChestKey.NewBoatId();
                 zdo.Set(BoatIdHash, id);
+                BoatSlots.Outrun(zdo, "boat id written");
                 ModLog.State("boat id", "none", id, "written by the server after a short ownership claim");
             }
         }

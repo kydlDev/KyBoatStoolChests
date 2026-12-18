@@ -203,7 +203,12 @@ internal static class StoolWindowServer
             ship.SetOwner(ZDOMan.GetSessionID());
             ship.Set(slot == shown ? ZDOVars.s_items : BoatSlots.SlotHash(slot),
                 Fit(items, slot == shown ? layout.Sizes[0] : size));
+            BoatSlots.Outrun(ship, $"chest {slot} saved");
         }
+
+        ModLog.Every($"StoolWindowServer.Write.{ship.m_uid}.{slot}", 2d,
+            $"StoolWindowServer.Write: ship {ship.m_uid}, chest {slot}, shown {shown}, " +
+            $"{BoatSlots.Read(items).Count} stacks, revision {ship.DataRevision}");
 
         if (slot == shown)
         {

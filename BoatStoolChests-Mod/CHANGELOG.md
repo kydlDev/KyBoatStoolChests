@@ -1,10 +1,11 @@
 # Changelog
 
 ## 1.0.0
-- Unit tests: 154
+- Unit tests: 157
 - Integration tests: 91
 - TestLab tests: 84
 - Visual tests: 1
+- On a dedicated server, items put into a stool chest could vanish a few seconds later: the game of the player whose boat it is sent back its older copy of the boat, and the server took it. The server's writes now always win, so the player's game takes the server's chests. Found from a test where 14 of 24 deposited stacks were lost; the server's journal still held all 24 (an admin gets them back with Restore on the F6 Chests page).
 - An admin of a dedicated server gets the admin part of the F6 Chests page (the Restore button) and the confirmation when the stool chests get smaller. The check is KydlCore's `KyAdmin`, which also counts an admin written in adminlist.txt as the bare Steam number.
 - A boat chest that another mod resizes while the game runs is noticed within two seconds, in both directions: the stool chests, the F6 page and the server follow.
 - On a dedicated server without the mod that enlarges the boat chest, an admin's game tells the server the size of the boat chest. The server takes it only from an admin and keeps it, so the stool chests get the same size there.

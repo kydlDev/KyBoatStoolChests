@@ -62,6 +62,7 @@ internal static class ChestTidier
             {
                 ship.SetOwner(ZDOMan.GetSessionID());
                 ship.Set(key, tidy);
+                BoatSlots.Outrun(ship, $"chest {slot} tidied");
                 if (slot == shown)
                 {
                     BoatLedger.ConfirmShown(ship);

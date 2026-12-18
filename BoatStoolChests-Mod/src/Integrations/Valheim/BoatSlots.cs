@@ -160,6 +160,20 @@ internal static class BoatSlots
         return hidden;
     }
 
+    /// Server, after every write to a ship ZDO (D-042): the game keeps the copy with the higher data revision and a
+    /// player's game that owns a floating boat raises it every frame, so the server's write could be dropped and
+    /// replaced by the player's older chests. The revision goes far ahead, so the server's write always wins and the
+    /// players take it. Returns the new revision.
+    internal static uint Outrun(ZDO ship, string what)
+    {
+        uint before = ship.DataRevision;
+        ship.DataRevision = RevisionRule.Ahead(before);
+        ModLog.Every($"BoatSlots.Outrun.{ship.m_uid}", 2d,
+            $"BoatSlots.Outrun: ship {ship.m_uid}, {what}, owner {ship.GetOwner()}, revision {before} to " +
+            $"{ship.DataRevision}");
+        return ship.DataRevision;
+    }
+
     /// Writes every slot back (the server takes the ship ZDO first): the shown view goes into the boat chest in its
     /// width, the others into their keys; while the mast overview is shown everything goes into the boat chest.
     internal static void WriteAll(ZDO ship, IReadOnlyList<SlotSize> sizes, IReadOnlyList<List<ItemDrop.ItemData>> slots)
@@ -175,6 +189,7 @@ internal static class BoatSlots
 
         List<ItemDrop.ItemData> visible = shown == ShowsMast ? slots.SelectMany(i => i).ToList() : slots[shown];
         ship.Set(ZDOVars.s_items, Layout(visible, view)[0]);
+        Outrun(ship, "all chests written");
         ModLog.Verbose(
             $"BoatSlots.WriteAll: ship {ship.m_uid}, shown {shown}, {Total(slots.SelectMany(i => i))} items");
     }

@@ -240,6 +240,7 @@ internal static class VanillaChestViews
 
             ship.Set(ZDOVars.s_items, shownBytes);
             ship.Set(BoatSlots.ShownHash, view);
+            BoatSlots.Outrun(ship, $"view {shown} to {view}");
             ModLog.State("boat chest view", shown.ToString(), view.ToString(), $"ship {ship.m_uid}, {after} items");
         }
         else
