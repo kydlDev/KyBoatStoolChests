@@ -20,6 +20,59 @@ internal static class BoatSizeRule
     /// No boat chest is wider or taller than this; a bigger report is refused.
     internal const int MaxSide = 64;
 
+    /// D-047: how long a new boat chest size must stay before it counts. AzuContainerSizes was seen resizing the
+    /// boat chest and putting it back two seconds later; such a flash must neither report nor spill into crates.
+    internal const float SettleSeconds = 5f;
+
+    /// D-047: the size that counts (Accepted) and a new one waiting to be steady (Candidate, seen since Since).
+    /// The first read counts at once; a new size counts once it was read for <see cref="SettleSeconds" />; going
+    /// back to the accepted size forgets the candidate.
+    internal static (SlotSize Accepted, SlotSize Candidate, float Since) Settle(
+        (SlotSize Accepted, SlotSize Candidate, float Since)? before, SlotSize picked, float now)
+    {
+        (SlotSize Accepted, SlotSize Candidate, float Since) result;
+        if (before == null)
+        {
+            result = (picked, picked, now);
+        }
+        else if (Same(picked, before.Value.Accepted))
+        {
+            result = (before.Value.Accepted, picked, now);
+        }
+        else if (!Same(picked, before.Value.Candidate))
+        {
+            result = (before.Value.Accepted, picked, now);
+        }
+        else if (now - before.Value.Since >= SettleSeconds)
+        {
+            result = (picked, picked, now);
+        }
+        else
+        {
+            result = before.Value;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BoatSizeRule.Settle(picked {picked.Width}x{picked.Height}, now {now}): returns " +
+                            $"accepted {result.Accepted.Width}x{result.Accepted.Height}, candidate " +
+                            $"{result.Candidate.Width}x{result.Candidate.Height} since {result.Since}");
+        }
+
+        return result;
+    }
+
+    private static bool Same(SlotSize a, SlotSize b)
+    {
+        bool same = a.Width == b.Width && a.Height == b.Height;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BoatSizeRule.Same({a.Width}x{a.Height}, {b.Width}x{b.Height}): returns {same}");
+        }
+
+        return same;
+    }
+
     /// True when a chest of this size is believable.
     internal static bool IsPlausible(int width, int height)
     {
