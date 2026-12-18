@@ -51,55 +51,6 @@ public class BoatSizeRuleTests
     }
 
     [Test]
-    public void Settle_FirstReadCountsAtOnce()
-    {
-        var size = new SlotSize(8, 3);
-        var settled = BoatSizeRule.Settle(null, size, 10f);
-        Assert.That((settled.Accepted.Width, settled.Accepted.Height), Is.EqualTo((8, 3)));
-    }
-
-    [Test]
-    public void Settle_AFlashIsIgnored()
-    {
-        var three = new SlotSize(8, 3);
-        var seven = new SlotSize(7, 3);
-        var state = BoatSizeRule.Settle(null, three, 0f);
-        state = BoatSizeRule.Settle(state, seven, 10f);
-        state = BoatSizeRule.Settle(state, seven, 12f);
-        state = BoatSizeRule.Settle(state, three, 14f);
-        state = BoatSizeRule.Settle(state, three, 30f);
-        Assert.That((state.Accepted.Width, state.Accepted.Height), Is.EqualTo((8, 3)),
-            "the 7x3 the test run saw for two seconds never counts");
-    }
-
-    [Test]
-    public void Settle_ASteadySizeCountsAfterTheSettleTime()
-    {
-        var three = new SlotSize(8, 3);
-        var thirty = new SlotSize(8, 30);
-        var state = BoatSizeRule.Settle(null, three, 0f);
-        state = BoatSizeRule.Settle(state, thirty, 10f);
-        Assert.That(state.Accepted.Height, Is.EqualTo(3), "not yet");
-        state = BoatSizeRule.Settle(state, thirty, 10f + BoatSizeRule.SettleSeconds - 0.1f);
-        Assert.That(state.Accepted.Height, Is.EqualTo(3), "still not");
-        state = BoatSizeRule.Settle(state, thirty, 10f + BoatSizeRule.SettleSeconds);
-        Assert.That(state.Accepted.Height, Is.EqualTo(30));
-    }
-
-    [Test]
-    public void Settle_ANewCandidateStartsTheTimeAgain()
-    {
-        var three = new SlotSize(8, 3);
-        var state = BoatSizeRule.Settle(null, three, 0f);
-        state = BoatSizeRule.Settle(state, new SlotSize(8, 7), 10f);
-        state = BoatSizeRule.Settle(state, new SlotSize(8, 6), 14f);
-        state = BoatSizeRule.Settle(state, new SlotSize(8, 6), 16f);
-        Assert.That(state.Accepted.Height, Is.EqualTo(3), "8x6 is waited for from second 14, not 10");
-        state = BoatSizeRule.Settle(state, new SlotSize(8, 6), 19f);
-        Assert.That(state.Accepted.Height, Is.EqualTo(6));
-    }
-
-    [Test]
     public void Format_SortsByPrefabHash()
     {
         var sizes = new Dictionary<int, SlotSize> { [9] = new(8, 4), [3] = new(6, 3) };

@@ -16,9 +16,6 @@ internal static class StoolChestSize
 {
     private const string ShipChestName = "piece_chest";
 
-    /// D-047: per boat chest, the size that counts and a new one waiting to be steady.
-    private static readonly Dictionary<int, (SlotSize Accepted, SlotSize Candidate, float Since)> Steady = new();
-
     /// The width and height of the ship's own chest, 0x0 when it has none (a ship without a chest).
     internal static Vector2i ReadBoatChest(GameObject ship)
     {
@@ -30,14 +27,8 @@ internal static class StoolChestSize
         var size = new Vector2i(0, 0);
         if (boatChest != null)
         {
-            var fields = new SlotSize(boatChest.m_width, boatChest.m_height);
-            int id = boatChest.GetInstanceID();
-            // D-047: a size that only flashes (another mod resizing and resetting the chest) does not count
-            (SlotSize Accepted, SlotSize Candidate, float Since)? was =
-                Steady.TryGetValue(id, out var steady) ? steady : null;
-            var settled = BoatSizeRule.Settle(was, fields, Time.time);
-            Steady[id] = settled;
-            size = new Vector2i(settled.Accepted.Width, settled.Accepted.Height);
+            // D-050: the fields change only on purpose (the chest is built, AzuSizePatch), so they count at once
+            size = new Vector2i(boatChest.m_width, boatChest.m_height);
         }
 
         ModLog.Verbose($"StoolChestSize.ReadBoatChest: ship={(ship != null ? ship.name : "<none>")}, fields " +

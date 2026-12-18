@@ -43,7 +43,9 @@ internal static class AzuSizePatch
         try
         {
             int kept = StoolChestSize.KeepLiveSize();
-            ModLog.Verbose($"AzuSizePatch.Postfix: {kept} boat chests keep the new size");
+            // D-050: the stool chests and the server follow at once, not at the watcher's next look
+            int boats = kept > 0 ? BoatSizeWatcher.Watch() : 0;
+            ModLog.Verbose($"AzuSizePatch.Postfix: {kept} boat chests keep the new size, {boats} boats looked at");
         }
         catch (Exception e)
         {
