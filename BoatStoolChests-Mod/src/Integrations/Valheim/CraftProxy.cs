@@ -5,8 +5,8 @@ using System.Linq;
 using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
-using Object = UnityEngine.Object;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace BoatStoolChests.Integrations.Valheim;
 

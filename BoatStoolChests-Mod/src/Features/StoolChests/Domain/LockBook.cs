@@ -13,13 +13,13 @@ namespace BoatStoolChests.Features.StoolChests.Domain;
 /// </summary>
 public sealed class LockBook
 {
+    private readonly Dictionary<(string Ship, int Slot), long> _holders = new();
+
     /// Nobody.
     public static long NoHolder { get; } = 0;
 
     /// The view number of the mast overview (BoatSlots.ShowsMast).
     public static int MastView { get; } = -1;
-
-    private readonly Dictionary<(string Ship, int Slot), long> _holders = new();
 
     /// True when any chest is held.
     public bool HasAny => _holders.Count > 0;
@@ -75,7 +75,7 @@ public sealed class LockBook
     /// Lets go of every chest of the boat that the player holds; returns the slots that were freed.
     public int[] ReleaseShip(string ship, long player)
     {
-        var freed = _holders.Where(h => h.Key.Ship == ship && h.Value == player).Select(h => h.Key.Slot)
+        int[] freed = _holders.Where(h => h.Key.Ship == ship && h.Value == player).Select(h => h.Key.Slot)
             .OrderBy(s => s).ToArray();
         foreach (int slot in freed)
         {

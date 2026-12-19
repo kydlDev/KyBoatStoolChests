@@ -1,9 +1,7 @@
 // WindowTestHooks.cs - DrakesTestLab hooks for the stool windows (D-027 stages B and C).
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using BoatStoolChests.Features.StoolChests.Domain;
 using BoatStoolChests.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;
@@ -19,6 +17,7 @@ internal static class WindowTestHooks
 {
     private const float SeatLift = 0.3f; // the player stands this far above the seat before using it
     private const int ShownBlocks = 4;
+
     /// Starts a window test clean: no window, no pretended player, no lock, no forced view: "reset".
     [TestHook("BoatStoolChests.window.reset")]
     private static string Reset()

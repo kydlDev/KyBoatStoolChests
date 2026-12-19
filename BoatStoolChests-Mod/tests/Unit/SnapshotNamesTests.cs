@@ -1,7 +1,6 @@
 // SnapshotNamesTests.cs - unit tests of the journal snapshot names and pruning (D-032).
 
 using System;
-using System.Linq;
 using BoatStoolChests.Features.StoolChests.Domain;
 
 namespace BoatStoolChests.Tests.Unit;

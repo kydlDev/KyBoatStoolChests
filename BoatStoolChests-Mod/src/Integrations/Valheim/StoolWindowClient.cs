@@ -1,9 +1,9 @@
 // StoolWindowClient.cs - client side of the stool windows (D-027 stages B and C): Shift+E on a stool or the mast.
 
-using System.Collections.Generic;
-using System.Collections;
-using System.Linq;
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;

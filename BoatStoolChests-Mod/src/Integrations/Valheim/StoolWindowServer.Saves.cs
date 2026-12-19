@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 

@@ -1,7 +1,7 @@
 // AzuBoxes.cs - the two AzuCraftyBoxes API calls, found by reflection: no build dependency on that mod.
 
-using System.Reflection;
 using System;
+using System.Reflection;
 using BepInEx.Bootstrap;
 using BoatStoolChests.Core;
 using HarmonyLib;

@@ -2,14 +2,12 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using System;
 using BepInEx.Configuration;
 using BoatStoolChests.Configuration;
 using BoatStoolChests.Core;
-using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
-using UnityEngine.Rendering;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace BoatStoolChests.Integrations.Valheim;
 

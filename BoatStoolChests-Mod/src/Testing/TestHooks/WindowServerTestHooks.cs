@@ -11,8 +11,8 @@ using UnityEngine;
 namespace BoatStoolChests.Testing.TestHooks;
 
 /// <summary>
-///     Hooks for the server's side of the chest windows: its locks, a second player (a pretended peer that talks to
-///     the server's code directly) and changes of the boat chest without any window.
+///     Hooks for the server's side of the chest windows: its locks, a second player (a pretended peer that talks to the
+///     server's code directly) and changes of the boat chest without any window.
 /// </summary>
 internal static class WindowServerTestHooks
 {
