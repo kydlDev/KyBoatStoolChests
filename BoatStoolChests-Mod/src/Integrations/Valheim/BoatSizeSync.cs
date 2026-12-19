@@ -42,8 +42,8 @@ internal static class BoatSizeSync
         return ok;
     }
 
-    /// Server: the boat chest size to use for this prefab, the reported one when an admin reported it, else the
-    /// size the server read itself.
+    /// Server: the boat chest size to use for this prefab, the reported one when an admin reported it, else the size
+    /// the server read itself.
     internal static Vector2i Apply(int prefabHash, Vector2i read)
     {
         Vector2i size = read;

@@ -1,7 +1,6 @@
 // StoolWindowServer.cs - server side of the stool windows (D-027 stages B and C): locks, reads, saves, live pushes.
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using BoatStoolChests.Core;
@@ -30,9 +29,12 @@ internal static partial class StoolWindowServer
     internal const string CraftGoneAckMessage = "BoatStoolChests_CraftGoneAck";
     private const float MaxDistance = 60f;
 
-    /// D-044: the longest a window waits for the players crafting from its chests to answer that they dropped them
-    /// (a player who does not answer in time, or lags); usually the answers come after one network round trip.
+    /// D-044: the longest a window waits for the players crafting from its chests to answer that they dropped them (a
+    /// player who does not answer in time, or lags); usually the answers come after one network round trip.
     internal const float CraftGrace = 1.5f;
+
+    /// Holder of a chest whose window closed while a player had the boat chest open: its save waits (D-043).
+    internal const long WaitingHolder = -2;
 
     /// D-044: chests taken by a window whose items are not shown yet (crafting may still take from them).
     private static readonly HashSet<(ZDOID Ship, int Slot)> Granting = new();
@@ -45,15 +47,12 @@ internal static partial class StoolWindowServer
     /// Peers that tests pretend to be: they are never seen as gone and get no network messages.
     internal static readonly HashSet<long> Pretended = new();
 
-    /// Holder of a chest whose window closed while a player had the boat chest open: its save waits (D-043).
-    internal const long WaitingHolder = -2;
-
     private static readonly Dictionary<string, ZDOID> Ships = new();
     private static readonly Dictionary<long, (ZDOID Ship, int View)> Viewers = new();
 
-    /// D-043 (user 2026-12-18): what a window saved, kept on the server and written into the boat once, when the
-    /// window closes and nobody has the boat chest open (a write while it is open could replace that player's
-    /// newest change, the game keeps one copy of the whole boat).
+    /// D-043 (user 2026-12-18): what a window saved, kept on the server and written into the boat once, when the window
+    /// closes and nobody has the boat chest open (a write while it is open could replace that player's newest change,
+    /// the game keeps one copy of the whole boat).
     private static readonly Dictionary<(ZDOID Ship, int Slot), byte[]> Pending = new();
 
     /// The window saves not written into a boat yet.
@@ -402,7 +401,7 @@ internal static partial class StoolWindowServer
         if (result.Ok && ZNet.instance != null)
         {
             // D-044: crafting loses the chests first, the window gets them after the grace
-            List<int> slots = result.Sections.Select(s => s.Slot).ToList();
+            var slots = result.Sections.Select(s => s.Slot).ToList();
             Reserve(ship, slots, sender);
             ZNet.instance.StartCoroutine(ReplyLater(sender, ship, result, slots));
         }

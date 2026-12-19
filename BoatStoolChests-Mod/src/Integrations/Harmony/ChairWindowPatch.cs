@@ -38,6 +38,9 @@ internal static class ChairInteractPatch
 [HarmonyPatch(typeof(Chair), nameof(Chair.GetHoverText))]
 internal static class ChairHoverPatch
 {
+    // the stool order of a boat does not change: looked up once per stool, the hover text asks every frame
+    private static readonly Dictionary<int, int> Numbers = new();
+
     [HarmonyPostfix]
     private static void Postfix(Chair __instance, ref string __result)
     {
@@ -51,9 +54,6 @@ internal static class ChairHoverPatch
 
         ModLog.Every("ChairHoverPatch.Postfix", 5d, $"ChairHoverPatch.Postfix: returns {__result.Length} characters");
     }
-
-    // the stool order of a boat does not change: looked up once per stool, the hover text asks every frame
-    private static readonly Dictionary<int, int> Numbers = new();
 
     /// The number of the stool on its boat (1, 2, 3 ...), the same number as its chest slot.
     private static int StoolNumber(Chair chair)

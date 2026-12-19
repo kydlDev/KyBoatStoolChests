@@ -37,7 +37,7 @@ internal sealed class BoatSizeWatcher : MonoBehaviour
         int found = 0;
         if (VanillaChestViews.Active && ZNetScene.instance != null)
         {
-            foreach (Ship ship in Object.FindObjectsByType<Ship>(FindObjectsSortMode.None))
+            foreach (Ship ship in FindObjectsByType<Ship>(FindObjectsSortMode.None))
             {
                 ZNetView view = ship.GetComponent<ZNetView>();
                 ZDO zdo = view != null && BoatIdentity.IsSupportedBoat(view) ? view.GetZDO() : null;

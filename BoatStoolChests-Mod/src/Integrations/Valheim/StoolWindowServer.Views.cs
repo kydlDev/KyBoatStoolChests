@@ -1,13 +1,9 @@
 // StoolWindowServer.Views.cs - what the windows show: overviews take free chests, holders get new content.
 
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
-using UnityEngine;
 
 namespace BoatStoolChests.Integrations.Valheim;
 

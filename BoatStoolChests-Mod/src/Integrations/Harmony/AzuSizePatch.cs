@@ -10,9 +10,9 @@ namespace BoatStoolChests.Integrations.Harmony;
 
 /// <summary>
 ///     D-049 (user 2026-12-18: "locked me from resizing a chest"). AzuContainerSizes applies a changed setting by
-///     resizing the inventories of the chests in the world; the game puts the boat chest's inventory height back to
-///     its m_height whenever the boat's data changes, which on a floating boat is every frame. After AzuContainerSizes
-///     ran, the boat chests of supported boats take the new size into their fields, so it stays. Only patched when
+///     resizing the inventories of the chests in the world; the game puts the boat chest's inventory height back to its
+///     m_height whenever the boat's data changes, which on a floating boat is every frame. After AzuContainerSizes ran,
+///     the boat chests of supported boats take the new size into their fields, so it stays. Only patched when
 ///     AzuContainerSizes is installed.
 /// </summary>
 [HarmonyPatch]

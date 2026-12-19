@@ -1,6 +1,5 @@
 // StoolChestSize.cs - game side of the stool chest size: reads the boat chest, saves and reads the size in a chest ZDO.
 
-using System.Collections.Generic;
 using System.Linq;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
@@ -20,9 +19,9 @@ internal static class StoolChestSize
     internal static Vector2i ReadBoatChest(GameObject ship)
     {
         Container boatChest = ship != null ? FindBoatChest(ship) : null;
-        // D-049: the chest's own fields, never its inventory. The game sets the inventory height back to m_height
-        // (plus rows items sit in) every time the boat's data changes, so the inventory only shows a passing size
-        // (a live AzuContainerSizes change, or a row an item sits in); AzuSizePatch keeps the fields current.
+        // D-049: the chest's own fields, never its inventory. The game sets the inventory height back to m_height (plus
+        // rows items sit in) every time the boat's data changes, so the inventory only shows a passing size (a live
+        // AzuContainerSizes change, or a row an item sits in); AzuSizePatch keeps the fields current.
         Inventory inventory = boatChest != null ? boatChest.GetInventory() : null;
         var size = new Vector2i(0, 0);
         if (boatChest != null)
@@ -37,10 +36,10 @@ internal static class StoolChestSize
         return size;
     }
 
-    /// D-049: AzuContainerSizes changed the chests live (a setting changed): it sets the inventories only, and the
-    /// game puts a chest's inventory height back to its m_height at the next item load, so the change would vanish
-    /// within a frame on a floating boat. The boat chests of supported boats keep it: their fields take the new size.
-    /// Returns how many boat chests were changed.
+    /// D-049: AzuContainerSizes changed the chests live (a setting changed): it sets the inventories only, and the game
+    /// puts a chest's inventory height back to its m_height at the next item load, so the change would vanish within a
+    /// frame on a floating boat. The boat chests of supported boats keep it: their fields take the new size. Returns
+    /// how many boat chests were changed.
     internal static int KeepLiveSize()
     {
         int kept = 0;

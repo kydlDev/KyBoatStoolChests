@@ -182,8 +182,8 @@ internal static class CraftChestServer
         ModLog.Verbose($"CraftChestServer.OnPut: sender {sender}, slot {slot}, {added.Count} stacks");
     }
 
-    /// D-044: offered only while no other player's window holds the chest or is about to show it (a save that waits
-    /// for the boat chest keeps it available: nobody has it open).
+    /// D-044: offered only while no other player's window holds the chest or is about to show it (a save that waits for
+    /// the boat chest keeps it available: nobody has it open).
     private static bool Free(ZDOID shipId, int slot, long peer)
     {
         long holder = StoolWindowServer.Locks.HolderOf(shipId.ToString(), slot);

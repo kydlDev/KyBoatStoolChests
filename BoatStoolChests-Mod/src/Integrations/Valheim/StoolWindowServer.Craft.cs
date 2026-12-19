@@ -1,10 +1,8 @@
 // StoolWindowServer.Craft.cs - chests leave every player's crafting before a window shows them (D-044, D-045).
 
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -128,8 +126,8 @@ internal static partial class StoolWindowServer
         ModLog.Verbose($"StoolWindowServer.OnGoneAck: sender {sender}, ship {ship}, {answered} of {count} answered");
     }
 
-    /// D-044: a craft may take from the chest: nobody's window holds it, the asking player's own window does, its
-    /// save waits, or the window that took it does not show its items yet.
+    /// D-044: a craft may take from the chest: nobody's window holds it, the asking player's own window does, its save
+    /// waits, or the window that took it does not show its items yet.
     internal static bool CraftMayTake(ZDOID shipId, int slot, long peer)
     {
         long holder = Locks.HolderOf(shipId.ToString(), slot);

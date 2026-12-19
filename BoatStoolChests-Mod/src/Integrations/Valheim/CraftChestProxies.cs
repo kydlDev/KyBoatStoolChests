@@ -16,10 +16,11 @@ namespace BoatStoolChests.Integrations.Valheim;
 internal sealed class CraftChestProxies : MonoBehaviour
 {
     private const float Interval = 0.5f;
-    private readonly Dictionary<(ZDOID, int), CraftProxy> _proxies = new();
 
     /// D-044: chests a window took, until when an older list of the server may not bring them back.
     private readonly Dictionary<(ZDOID, int), float> _gone = new();
+
+    private readonly Dictionary<(ZDOID, int), CraftProxy> _proxies = new();
 
     private float _next;
 
@@ -35,8 +36,39 @@ internal sealed class CraftChestProxies : MonoBehaviour
         ModLog.Verbose($"CraftChestProxies.Awake: registered {registered}, gone {gone}");
     }
 
-    /// D-044: a window took these chests; the crafting mod stops seeing them at once (a list the server sent before
-    /// is not believed for them until the grace is over).
+    private void Update()
+    {
+        bool on = ModSettings.StoolCraftingOn && AzuBoxes.Present;
+        foreach (CraftProxy proxy in _proxies.Values)
+        {
+            proxy.Follow();
+        }
+
+        if (Time.time >= _next && Player.m_localPlayer != null)
+        {
+            _next = Time.time + Interval;
+            if (on)
+            {
+                Ask();
+            }
+            else
+            {
+                Clear();
+            }
+        }
+
+        ModLog.Every("CraftChestProxies.Update", 10d, $"CraftChestProxies.Update: on {on}, {_proxies.Count} chests");
+    }
+
+    private void OnDestroy()
+    {
+        Clear();
+        Instance = null;
+        ModLog.Verbose($"CraftChestProxies.OnDestroy: left {_proxies.Count}");
+    }
+
+    /// D-044: a window took these chests; the crafting mod stops seeing them at once (a list the server sent before is
+    /// not believed for them until the grace is over).
     internal int Gone(ZDOID ship, IReadOnlyCollection<int> slots)
     {
         int removed = 0;
@@ -87,37 +119,6 @@ internal sealed class CraftChestProxies : MonoBehaviour
 
         ModLog.Verbose($"CraftChestProxies.StillGone: chest {chest}, returns {gone}");
         return gone;
-    }
-
-    private void Update()
-    {
-        bool on = ModSettings.StoolCraftingOn && AzuBoxes.Present;
-        foreach (CraftProxy proxy in _proxies.Values)
-        {
-            proxy.Follow();
-        }
-
-        if (Time.time >= _next && Player.m_localPlayer != null)
-        {
-            _next = Time.time + Interval;
-            if (on)
-            {
-                Ask();
-            }
-            else
-            {
-                Clear();
-            }
-        }
-
-        ModLog.Every("CraftChestProxies.Update", 10d, $"CraftChestProxies.Update: on {on}, {_proxies.Count} chests");
-    }
-
-    private void OnDestroy()
-    {
-        Clear();
-        Instance = null;
-        ModLog.Verbose($"CraftChestProxies.OnDestroy: left {_proxies.Count}");
     }
 
     private void Ask()

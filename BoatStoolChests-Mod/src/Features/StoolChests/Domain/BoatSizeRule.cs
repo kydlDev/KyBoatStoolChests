@@ -1,6 +1,5 @@
 // BoatSizeRule.cs - pure rule of the boat chest sizes an admin client reports to the server, and their file format.
 
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -12,8 +11,8 @@ namespace BoatStoolChests.Features.StoolChests.Domain;
 /// <summary>
 ///     Decision D-041 (user, 2026-12-18): a dedicated server may not run the mod that enlarges the boat chest, so it
 ///     would size the stool chests from the vanilla chest. An admin's client reports the size of the boat chest it sees
-///     and the server takes it only from an admin. This rule says which reported sizes are believable and keeps them
-///     in a small text file, one line per boat prefab: hash,width,height. Pure: no Unity / Valheim types.
+///     and the server takes it only from an admin. This rule says which reported sizes are believable and keeps them in
+///     a small text file, one line per boat prefab: hash,width,height. Pure: no Unity / Valheim types.
 /// </summary>
 internal static class BoatSizeRule
 {

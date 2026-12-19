@@ -1,21 +1,17 @@
 // StoolWindowServer.Saves.cs - window saves (D-043): written once, when nobody has the boat chest open.
 
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
-using UnityEngine;
 
 namespace BoatStoolChests.Integrations.Valheim;
 
 internal static partial class StoolWindowServer
 {
-    /// Server code changed a chest: stored, and whoever has it open gets the new content.
-    /// D-043: a chest a window holds, whose save waits, or while a player has the boat chest open keeps the change
-    /// with the waiting saves (written on close / when the boat chest is free); otherwise it goes into the boat now.
+    /// Server code changed a chest: stored, and whoever has it open gets the new content. D-043: a chest a window
+    /// holds, whose save waits, or while a player has the boat chest open keeps the change with the waiting saves
+    /// (written on close / when the boat chest is free); otherwise it goes into the boat now.
     internal static void Store(ZDO ship, ShipLayout layout, int slot, byte[] items)
     {
         string key = ship.m_uid.ToString();
@@ -64,10 +60,10 @@ internal static partial class StoolWindowServer
         return bytes;
     }
 
-    /// D-043: the saves of the closed chests go into the boat now; while a player has the boat chest open (or the
-    /// boat is unknown) they wait under <see cref="WaitingHolder" />, so nobody opens or crafts from the old items.
-    /// <paramref name="force" /> writes even then (the boat breaks, the world is saved, the sizes change). Returns
-    /// the chests that are free now.
+    /// D-043: the saves of the closed chests go into the boat now; while a player has the boat chest open (or the boat
+    /// is unknown) they wait under <see cref="WaitingHolder" />
+    /// , so nobody opens or crafts from the old items. <paramref name="force" />
+    /// writes even then (the boat breaks, the world is saved, the sizes change). Returns the chests that are free now.
     private static List<int> Settle(ZDOID shipId, List<int> slots, bool force)
     {
         ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
@@ -100,8 +96,8 @@ internal static partial class StoolWindowServer
         return free;
     }
 
-    /// Saves that waited for the boat chest: written once nobody has it open (twice a second, and before the boat
-    /// chest opens for somebody). Returns how many were written.
+    /// Saves that waited for the boat chest: written once nobody has it open (twice a second, and before the boat chest
+    /// opens for somebody). Returns how many were written.
     internal static int SettleWaiting(ZDOID shipId)
     {
         string key = shipId.ToString();
@@ -130,11 +126,11 @@ internal static partial class StoolWindowServer
         return open;
     }
 
-    /// Writes every save of the boat now, also those of windows still open (the boat breaks, the world is saved
-    /// while nobody uses the boat chest, the stool sizes change). Returns how many were written.
+    /// Writes every save of the boat now, also those of windows still open (the boat breaks, the world is saved while
+    /// nobody uses the boat chest, the stool sizes change). Returns how many were written.
     internal static int SettleShip(ZDO ship, bool force)
     {
-        List<int> slots = Pending.Keys.Where(p => p.Ship == ship.m_uid).Select(p => p.Slot).ToList();
+        var slots = Pending.Keys.Where(p => p.Ship == ship.m_uid).Select(p => p.Slot).ToList();
         int before = Pending.Count;
         if (slots.Count > 0)
         {

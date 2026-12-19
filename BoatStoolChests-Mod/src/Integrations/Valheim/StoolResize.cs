@@ -17,9 +17,9 @@ namespace BoatStoolChests.Integrations.Valheim;
 ///     chests smaller. When a chest holds more stacks than the smaller size has cells, the player is asked first; on
 ///     yes the stacks beyond the last cell go into cargo crates that float where the boat is (never deleted), on no the
 ///     setting goes back. The host or single player is asked with the exact count. On a server the admin who changes
-///     the setting is asked (without a count, the client has no chests). D-048 (user 2026-12-18): the server keeps
-///     the old sizes until that admin answers yes (<see cref="ConfirmRpc" />); a no switches the setting back and
-///     nothing moved.
+///     the setting is asked (without a count, the client has no chests). D-048 (user 2026-12-18): the server keeps the
+///     old sizes until that admin answers yes (<see cref="ConfirmRpc" />); a no switches the setting back and nothing
+///     moved.
 /// </summary>
 internal static class StoolResize
 {
@@ -31,8 +31,8 @@ internal static class StoolResize
     /// D-048: the value the server sizes the stool chests with; null = the setting itself.
     private static bool? _follows;
 
-    /// D-048: whether the stool chests follow the boat chest now. On the server it stays on after the setting went
-    /// off until an admin confirmed (the items would otherwise go into crates before the answer).
+    /// D-048: whether the stool chests follow the boat chest now. On the server it stays on after the setting went off
+    /// until an admin confirmed (the items would otherwise go into crates before the answer).
     internal static bool Follows
     {
         get
@@ -165,8 +165,8 @@ internal static class StoolResize
     }
 
     /// Server: the setting changed. On: the stool chests follow the boat chest again (they only grow). Off: when an
-    /// item would lose its cell the old sizes stay until somebody confirms (D-048): the host gets the question with
-    /// the count, a dedicated server waits for the admin's yes from the client.
+    /// item would lose its cell the old sizes stay until somebody confirms (D-048): the host gets the question with the
+    /// count, a dedicated server waits for the admin's yes from the client.
     private static void Decide(bool now)
     {
         _follows = null;
@@ -241,9 +241,9 @@ internal static class StoolResize
         return crates;
     }
 
-    /// D-046 (user 2026-12-18): the boat chest got smaller (an admin's report, or the host's own chest) and the
-    /// stool chests follow it: the server checks them on its next tick. Nobody is asked: the boat chest is already
-    /// smaller, and items beyond the cells would only sit in rows the chest does not have.
+    /// D-046 (user 2026-12-18): the boat chest got smaller (an admin's report, or the host's own chest) and the stool
+    /// chests follow it: the server checks them on its next tick. Nobody is asked: the boat chest is already smaller,
+    /// and items beyond the cells would only sit in rows the chest does not have.
     internal static bool SpillSoon(string why)
     {
         bool due = ZNet.instance != null && ZNet.instance.IsServer();
@@ -252,8 +252,8 @@ internal static class StoolResize
         return due;
     }
 
-    /// D-046: twice a second on the server: when a size change is due, the stacks beyond a stool chest's cells go
-    /// into cargo crates at the boat (never deleted). Returns the number of crates made.
+    /// D-046: twice a second on the server: when a size change is due, the stacks beyond a stool chest's cells go into
+    /// cargo crates at the boat (never deleted). Returns the number of crates made.
     internal static int SpillIfDue()
     {
         int crates = 0;

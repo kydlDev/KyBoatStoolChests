@@ -3,7 +3,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using BoatStoolChests.Configuration;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 using UnityEngine;
