@@ -17,8 +17,8 @@ internal static class RevisionRule
     /// How far a server write moves the data revision ahead: minutes of a player's own writes.
     internal const uint Lead = 50000;
 
-    /// The revision the server's write should carry; stays at <paramref name="current" />
-    /// near the top of the range (no wrap to a small number, which would make every player's copy win).
+    /// The revision the server's write should carry; it stays at the current one near the top of the range (no wrap to
+    /// a small number, which would make every player's copy win).
     internal static uint Ahead(uint current)
     {
         uint ahead = current > uint.MaxValue - Lead ? current : current + Lead;

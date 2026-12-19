@@ -61,9 +61,8 @@ internal static partial class StoolWindowServer
     }
 
     /// D-043: the saves of the closed chests go into the boat now; while a player has the boat chest open (or the boat
-    /// is unknown) they wait under <see cref="WaitingHolder" />
-    /// , so nobody opens or crafts from the old items. <paramref name="force" />
-    /// writes even then (the boat breaks, the world is saved, the sizes change). Returns the chests that are free now.
+    /// is unknown) they wait under WaitingHolder, so nobody opens or crafts from the old items. With force they are
+    /// written even then (the boat breaks, the world is saved, the sizes change). Returns the chests that are free now.
     private static List<int> Settle(ZDOID shipId, List<int> slots, bool force)
     {
         ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
