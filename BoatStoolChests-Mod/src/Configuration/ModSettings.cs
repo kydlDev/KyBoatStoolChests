@@ -155,6 +155,8 @@ internal static class ModSettings
             new KeyboardShortcut(KeyCode.E, KeyCode.LeftShift),
             "Look at a stool or the mast of a boat and press this to open its chest. A controller uses the game's " +
             "alternative interact").BlockingVanillaUse();
+        // the key-conflict window only counts clashes in this situation
+        KyKey.DeclareContext(StoolChestKey.Setting, "looking at a boat stool or mast");
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");
