@@ -13,6 +13,9 @@ namespace BoatStoolChests.Testing.TestHooks;
 /// <summary>Sets up what a player sees; the key itself is the lab's pressKey step.</summary>
 internal static class KeyTestHooks
 {
+    private const float Inboard = 0.9f; // metres from the seat towards the middle of the boat
+    private const float Lift = 0.1f;
+
     private static readonly AccessTools.FieldRef<GameCamera, float> CameraDistance =
         AccessTools.FieldRefAccess<GameCamera, float>("m_distance");
 
@@ -33,7 +36,7 @@ internal static class KeyTestHooks
         {
             Transform seat = chair.m_attachPoint != null ? chair.m_attachPoint : chair.transform;
             Vector3 inboard = Vector3.ProjectOnPlane(ship.transform.position - seat.position, Vector3.up).normalized;
-            player.transform.position = seat.position + inboard * 0.9f + Vector3.up * 0.1f;
+            player.transform.position = seat.position + inboard * Inboard + Vector3.up * Lift;
             CameraDistance(GameCamera.instance) = 0f;
             Collider shape = chair.GetComponentInChildren<Collider>();
             Vector3 aim = shape != null ? shape.bounds.center : chair.transform.position;

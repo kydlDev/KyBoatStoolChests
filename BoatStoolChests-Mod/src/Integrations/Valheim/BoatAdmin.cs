@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using BoatStoolChests.Core;
 using KydlCore.Common;
 
 namespace BoatStoolChests.Integrations.Valheim;
@@ -56,7 +57,8 @@ internal static class BoatAdmin
             Restorable = -1;
         }
 
-        ModLog.Every("BoatAdmin.SendCheck", 5f, $"BoatAdmin.SendCheck: returns {sent}, restorable {Restorable}");
+        ModLog.Every("BoatAdmin.SendCheck", LogEvery.Normal,
+            $"BoatAdmin.SendCheck: returns {sent}, restorable {Restorable}");
         return sent;
     }
 
@@ -72,7 +74,8 @@ internal static class BoatAdmin
             sent = KyRpc.ToServer(rpc, package);
         }
 
-        ModLog.Every($"BoatAdmin.SendForLocalShip.{rpc}", 5f, $"BoatAdmin.SendForLocalShip: {rpc}, returns {sent}");
+        ModLog.Every($"BoatAdmin.SendForLocalShip.{rpc}", LogEvery.Normal,
+            $"BoatAdmin.SendForLocalShip: {rpc}, returns {sent}");
         return sent;
     }
 
@@ -107,7 +110,8 @@ internal static class BoatAdmin
         var answer = new ZPackage();
         answer.Write(count);
         KyRpc.ToPeer(sender, CheckResultRpc, answer);
-        ModLog.Every($"BoatAdmin.OnCheck.{sender}", 5f, $"BoatAdmin.OnCheck: sender {sender}, restorable {count}");
+        ModLog.Every($"BoatAdmin.OnCheck.{sender}", LogEvery.Normal,
+            $"BoatAdmin.OnCheck: sender {sender}, restorable {count}");
     }
 
     private static void OnResult(long sender, ZPackage package)
@@ -124,7 +128,7 @@ internal static class BoatAdmin
     private static void OnCheckResult(long sender, ZPackage package)
     {
         Restorable = package.ReadInt();
-        ModLog.Every("BoatAdmin.OnCheckResult", 5f, $"BoatAdmin.OnCheckResult: restorable {Restorable}");
+        ModLog.Every("BoatAdmin.OnCheckResult", LogEvery.Normal, $"BoatAdmin.OnCheckResult: restorable {Restorable}");
     }
 
     /// Server: gives the glitched chests their journal content back (D-025); the answer for the admin.
@@ -153,7 +157,7 @@ internal static class BoatAdmin
                     slots[slot] = saved;
                 }
 
-                BoatSlots.WriteAll(ship, layout.Sizes, slots);
+                BoatSlots.WriteAll(ship, layout.Sizes, slots.ToArray());
                 result = $"Restored {glitched.Count} chests ({slots.Sum(BoatSlots.Total) - before} items came back)";
             }
             else

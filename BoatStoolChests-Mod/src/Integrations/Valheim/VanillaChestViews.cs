@@ -3,6 +3,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -20,34 +21,16 @@ internal static class VanillaChestViews
 {
     private const float GrantDelay = 1.2f;
     private static readonly int RequestOpenHash = "RPC_RequestOpen".GetStableHashCode();
-    private static readonly Dictionary<long, int> Forced = new();
     private static readonly Dictionary<int, ShipLayout> Layouts = new();
-    private static readonly Dictionary<long, SeatMemory> Remembered = new();
     private static long _handledMsg;
 
     /// Set while the stool chests feature runs.
     internal static bool Active { get; set; }
 
-    /// Test hook support: the next opens of this player get this view (0 boat, k + 1 stool k, -1 mast).
-    internal static void Force(long peer, int view)
-    {
-        Forced[peer] = view;
-        ModLog.Verbose($"VanillaChestViews.Force: peer {peer} gets view {view}");
-    }
-
-    /// Test hook support: forget every forced view.
-    internal static void ClearForced()
-    {
-        int count = Forced.Count;
-        Forced.Clear();
-        ModLog.Verbose($"VanillaChestViews.ClearForced: {count} forced views removed");
-    }
-
     /// A new world (or relog): remembered seats hold ship ids of the old session; forget them.
     internal static void ResetForWorld()
     {
-        int forgotten = Remembered.Count;
-        Remembered.Clear();
+        int forgotten = SeatViews.Forget();
         StoolWindowServer.ResetForWorld();
         _handledMsg = 0;
         ModLog.Verbose($"VanillaChestViews.ResetForWorld: {forgotten} remembered seats forgotten");
@@ -61,15 +44,17 @@ internal static class VanillaChestViews
         {
             handled = true;
         }
-        else if (Active && data.m_methodHash == RequestOpenHash && !data.m_targetZDO.IsNone() &&
-                 ZNet.instance != null &&
-                 ZNet.instance.IsServer())
+        else if (Active && data.m_methodHash == RequestOpenHash && !data.m_targetZDO.IsNone() && OnServer())
         {
             handled = TryOpen(data.m_senderPeerID, data.m_targetZDO);
             if (handled)
             {
                 _handledMsg = data.m_msgID;
             }
+        }
+        else
+        {
+            // not a boat chest open request on the server: the game handles it
         }
 
         if (handled)
@@ -90,7 +75,7 @@ internal static class VanillaChestViews
         {
             StoolWindowServer.SettleWaiting(ship.m_uid); // D-043: nobody has the chest open, waiting saves go in now
             BoatLedger.Track(ship);
-            int view = ViewFor(sender, ship, layout);
+            int view = SeatViews.ViewFor(sender, ship, layout);
             int shown = ship.GetInt(BoatSlots.ShownHash);
             if (StoolWindowServer.Locks.Blocks(ship.m_uid.ToString(), view, sender))
             {
@@ -113,10 +98,22 @@ internal static class VanillaChestViews
                 ZNet.instance.StartCoroutine(GrantLater(sender, ship.m_uid));
                 granted = true;
             }
+            else
+            {
+                // the boat chest shows the wanted view already: the game grants the opening itself
+            }
         }
 
         ModLog.Verbose($"VanillaChestViews.TryOpen: sender {sender}, ship {target}, returns {granted}");
         return granted;
+    }
+
+    /// True on the server (or the host).
+    private static bool OnServer()
+    {
+        bool server = ZNet.instance != null && ZNet.instance.IsServer();
+        ModLog.Every("VanillaChestViews.OnServer", LogEvery.Rare, $"VanillaChestViews.OnServer: returns {server}");
+        return server;
     }
 
     /// Grants the opening after every client loaded the swapped items (containers reload once a second); a player who
@@ -143,71 +140,6 @@ internal static class VanillaChestViews
         bool blocked = glitched.Count > 0 && (view == BoatSlots.ShowsMast || glitched.Any(g => g.Slot == view));
         ModLog.Verbose($"VanillaChestViews.Blocked: view {view}, {glitched.Count} glitched, returns {blocked}");
         return blocked;
-    }
-
-    /// The view the sender should see: forced by a test, else the seat now, else the seat left less than a minute ago.
-    private static int ViewFor(long sender, ZDO ship, ShipLayout layout)
-    {
-        int view;
-        if (Forced.TryGetValue(sender, out int forced))
-        {
-            view = forced;
-        }
-        else
-        {
-            int seated = SeatView(PlayerZdo(sender), ship, layout);
-            bool known = Remembered.TryGetValue(sender, out SeatMemory memory) && memory.Ship == ship.m_uid;
-            view = ViewChoice.Pick(seated, known ? memory.View : ViewChoice.NoView,
-                known ? Time.time - memory.Time : -1f);
-            Remembered.Remove(sender);
-        }
-
-        ModLog.Verbose($"VanillaChestViews.ViewFor: sender {sender}, returns view {view}");
-        return view;
-    }
-
-    /// The seat view (k + 1 stool k, -1 mast) of the player on this ship; ViewChoice.NoView when not seated on it.
-    internal static int SeatView(ZDO player, ZDO ship, ShipLayout layout)
-    {
-        int view = ViewChoice.NoView;
-        if (player != null && ship != null && layout != null && layout.SitHashes.Any(h => player.GetInt(h) == 1) &&
-            player.GetConnectionZDOID(ZDOExtraData.ConnectionType.SyncTransform) == ship.m_uid)
-        {
-            Vector3 at = player.GetVec3(ZDOVars.s_relPosHash, Vector3.zero);
-            int seat = SeatRules.Pick(new Point(at.x, at.y, at.z), layout.Stools, layout.Masts);
-            if (seat != SeatRules.None)
-            {
-                view = seat == SeatRules.Mast ? BoatSlots.ShowsMast : seat + 1;
-            }
-        }
-
-        ModLog.Verbose($"VanillaChestViews.SeatView: returns {view}");
-        return view;
-    }
-
-    /// SeatWatcher saw the player on a seat of the ship (refreshed while seated, so the age counts from standing up).
-    internal static void RememberSeat(long peer, ZDOID ship, int view)
-    {
-        Remembered[peer] = new SeatMemory(ship, view, Time.time);
-        ModLog.Verbose($"VanillaChestViews.RememberSeat: peer {peer}, ship {ship}, view {view}");
-    }
-
-    internal static ZDO PlayerZdo(long sender)
-    {
-        ZDO zdo = null;
-        if (sender == ZDOMan.GetSessionID() && Player.m_localPlayer != null)
-        {
-            zdo = Player.m_localPlayer.GetComponent<ZNetView>()?.GetZDO();
-        }
-        else
-        {
-            ZNetPeer peer = ZNet.instance.GetPeer(sender);
-            zdo = peer != null ? ZDOMan.instance.GetZDO(peer.m_characterID) : null;
-        }
-
-        ModLog.Verbose(
-            $"VanillaChestViews.PlayerZdo: sender {sender}, returns {(zdo != null ? zdo.m_uid.ToString() : "none")}");
-        return zdo;
     }
 
     /// Writes the wanted view into the boat chest; false (nothing written) when the item totals would not match.
@@ -278,21 +210,33 @@ internal static class VanillaChestViews
         ZNetView live = layout != null && ZNetScene.instance != null ? ZNetScene.instance.FindInstance(ship) : null;
         if (live != null)
         {
-            Vector2i seen = StoolChestSize.ReadBoatChest(live.gameObject);
-            BoatSizeSync.Report(prefabHash, seen);
-            Vector2i size = BoatSizeSync.Apply(prefabHash, seen);
-            if (size.x > 0 && (size.x != layout.Sizes[0].Width || size.y != layout.Sizes[0].Height))
-            {
-                GameObject own = ZNetScene.instance.GetPrefab(prefabHash);
-                layout = ShipLayout.From(own, size, StoolChestSize.ReadBoatChest(own));
-                Layouts[prefabHash] = layout;
-                ModLog.State("boat chest size", "prefab", $"{size.x}x{size.y}", $"ship {ship.m_uid}");
-                StoolResize.SpillSoon($"the boat chest is {size.x}x{size.y} now"); // D-046, server only
-            }
+            layout = FollowLive(ship, live, layout);
         }
 
         ModLog.Verbose(
             $"VanillaChestViews.LayoutOf: prefab {prefabHash}, returns {(layout != null ? "layout" : "none")}");
+        return layout;
+    }
+
+    /// The layout for the boat chest as it is built in the world (a mod may have enlarged it there only).
+    private static ShipLayout FollowLive(ZDO ship, ZNetView live, ShipLayout layout)
+    {
+        int prefabHash = ship.GetPrefab();
+        Vector2i seen = StoolChestSize.ReadBoatChest(live.gameObject);
+        BoatSizeSync.Report(prefabHash, seen);
+        Vector2i size = BoatSizeSync.Apply(prefabHash, seen);
+        if (size.x > 0 && (size.x != layout.Sizes[0].Width || size.y != layout.Sizes[0].Height))
+        {
+            GameObject own = ZNetScene.instance.GetPrefab(prefabHash);
+            layout = ShipLayout.From(own, size, StoolChestSize.ReadBoatChest(own));
+            Layouts[prefabHash] = layout;
+            ModLog.State("boat chest size", "prefab", $"{size.x}x{size.y}", $"ship {ship.m_uid}");
+            StoolResize.SpillSoon($"the boat chest is {size.x}x{size.y} now"); // D-046, server only
+        }
+
+        ModLog.Every($"VanillaChestViews.FollowLive.{prefabHash}", LogEvery.Rare,
+            $"VanillaChestViews.FollowLive: prefab {prefabHash}, seen {seen}, returns {layout.Sizes[0].Width}x" +
+            $"{layout.Sizes[0].Height}");
         return layout;
     }
 }
@@ -318,6 +262,22 @@ internal sealed class ShipLayout
     /// ZDO keys of the sitting animations of the ship's chairs (ZSyncAnimation: 438569 + hash, 1 while seated): a
     /// player standing next to a stool has the same position on the ship but not this flag.
     internal List<int> SitHashes { get; }
+
+    /// True when the layout exists and has a chest in this slot (0 boat chest, k + 1 stool k).
+    internal static bool Holds(ShipLayout layout, int slot)
+    {
+        bool holds = layout != null && slot >= 0 && slot < layout.Sizes.Count;
+        ModLog.Every("ShipLayout.Holds", LogEvery.Rare, $"ShipLayout.Holds: slot {slot}, returns {holds}");
+        return holds;
+    }
+
+    /// True when the view can be opened in a window: a stool chest (k + 1) or the mast overview.
+    internal static bool IsView(ShipLayout layout, int view)
+    {
+        bool known = view == LockBook.MastView || (view >= 1 && view < layout.Sizes.Count);
+        ModLog.Every("ShipLayout.IsView", LogEvery.Rare, $"ShipLayout.IsView: view {view}, returns {known}");
+        return known;
+    }
 
     /// Reads the layout from the boat prefab: the boat chest as it is now, the stool chests the size of it (or of the
     /// prefab's own chest, the smallest size of the boat, while [General] Stool Chest Size Follows Boat Chest is off).
@@ -347,20 +307,4 @@ internal sealed class ShipLayout
         ModLog.Verbose($"ShipLayout.Seat: {chair.name}, returns {point}");
         return point;
     }
-}
-
-/// <summary>The last seat a player was seen on: ship, view and time (D-023).</summary>
-internal readonly struct SeatMemory
-{
-    internal SeatMemory(ZDOID ship, int view, float time)
-    {
-        Ship = ship;
-        View = view;
-        Time = time;
-        ModLog.Verbose($"SeatMemory: ship {ship}, view {view}, time {time}");
-    }
-
-    internal ZDOID Ship { get; }
-    internal int View { get; }
-    internal float Time { get; }
 }

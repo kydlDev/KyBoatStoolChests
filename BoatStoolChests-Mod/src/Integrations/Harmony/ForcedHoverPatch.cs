@@ -1,6 +1,7 @@
 // ForcedHoverPatch.cs - lab only: makes the game's hover object a chosen seat while a key test runs.
 // kydl:read-only-observer - it only names the object the local player looks at; it never drives a creature.
 
+using BoatStoolChests.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -25,7 +26,8 @@ internal static class ForcedHoverPatch
         if (forced)
         {
             hover = Forced;
-            ModLog.Every("ForcedHoverPatch.Postfix", 5d, $"ForcedHoverPatch.Postfix: hover is {Forced.name}");
+            ModLog.Every("ForcedHoverPatch.Postfix", LogEvery.Normal,
+                $"ForcedHoverPatch.Postfix: hover is {Forced.name}");
         }
     }
 }

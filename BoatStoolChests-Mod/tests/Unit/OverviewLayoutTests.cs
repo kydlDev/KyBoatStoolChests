@@ -23,14 +23,11 @@ public class OverviewLayoutTests
     public void Locate_FindsTheChestAndItsLocalRow()
     {
         var layout = new OverviewLayout(new[] { 3, 2, 2 }, 8);
-        Assert.That(layout.Locate(0, out int local), Is.EqualTo(0));
-        Assert.That(local, Is.EqualTo(0));
-        Assert.That(layout.Locate(4, out local), Is.EqualTo(1));
-        Assert.That(local, Is.EqualTo(1));
-        Assert.That(layout.Locate(6, out local), Is.EqualTo(2));
-        Assert.That(local, Is.EqualTo(1));
-        Assert.That(layout.Locate(7, out _), Is.EqualTo(-1));
-        Assert.That(layout.Locate(-1, out _), Is.EqualTo(-1));
+        Assert.That(layout.Locate(0), Is.EqualTo((0, 0)));
+        Assert.That(layout.Locate(4), Is.EqualTo((1, 1)));
+        Assert.That(layout.Locate(6), Is.EqualTo((2, 1)));
+        Assert.That(layout.Locate(7).Slot, Is.EqualTo(-1));
+        Assert.That(layout.Locate(-1).Slot, Is.EqualTo(-1));
     }
 
     [Test]

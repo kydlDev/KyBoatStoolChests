@@ -32,7 +32,8 @@ internal static class DepositOrderPatch
 
         if (ours)
         {
-            ModLog.Every("DepositOrderPatch.Prefix", 2d, $"DepositOrderPatch.Prefix: {order}, topFirst {topFirst}");
+            ModLog.Every("DepositOrderPatch.Prefix", LogEvery.Often,
+                $"DepositOrderPatch.Prefix: {order}, topFirst {topFirst}");
         }
     }
 }

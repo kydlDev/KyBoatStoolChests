@@ -20,6 +20,9 @@ namespace BoatStoolChests.Integrations.Valheim;
 /// </summary>
 internal static partial class StoolWindowServer
 {
+    /// Seconds between repeated debug lines of a chest's saves and writes.
+    private const double SaveLogEvery = 2d;
+
     internal const string OpenMessage = "BoatStoolChests_Open";
     internal const string SaveMessage = "BoatStoolChests_Save";
     internal const string CloseMessage = "BoatStoolChests_Close";
@@ -99,7 +102,7 @@ internal static partial class StoolWindowServer
         {
             result = WindowOpening.Refused("This is not a boat with stool chests.");
         }
-        else if (view != LockBook.MastView && (view < 1 || view >= layout.Sizes.Count))
+        else if (!ShipLayout.IsView(layout, view))
         {
             result = WindowOpening.Refused($"The boat has no chest {view}.");
         }
@@ -165,6 +168,10 @@ internal static partial class StoolWindowServer
         {
             text = "Another player has the boat chest open.";
         }
+        else
+        {
+            // the chest is held by another player's window: the first text says so
+        }
 
         ModLog.Verbose($"StoolWindowServer.Unavailable: view {view}, returns {text}");
         return text;
@@ -190,8 +197,8 @@ internal static partial class StoolWindowServer
         ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
         ShipLayout layout = ship != null ? VanillaChestViews.LayoutOf(ship) : null;
         bool saved = false;
-        if (layout != null && slot >= 0 && slot < layout.Sizes.Count &&
-            Locks.HolderOf(shipId.ToString(), slot) == peer && !Busy(ship, slot) && Parses(items))
+        if (ShipLayout.Holds(layout, slot) && Locks.HolderOf(shipId.ToString(), slot) == peer &&
+            !Busy(ship, slot) && Parses(items))
         {
             SlotSize room = slot == ship.GetInt(BoatSlots.ShownHash) ? layout.Sizes[0] : layout.Sizes[slot];
             if (Fits(items, room))
@@ -199,7 +206,7 @@ internal static partial class StoolWindowServer
                 // D-043: kept until the window closes, then written once
                 Pending[(ship.m_uid, slot)] = items;
                 saved = true;
-                ModLog.Every($"StoolWindowServer.Save.{shipId}.{slot}", 2d,
+                ModLog.Every($"StoolWindowServer.Save.{shipId}.{slot}", SaveLogEvery,
                     $"StoolWindowServer.Save: ship {shipId}, chest {slot}, {BoatSlots.Read(items).Count} stacks " +
                     "kept until the window closes");
             }
@@ -233,7 +240,7 @@ internal static partial class StoolWindowServer
         {
             List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(ship, layout.Sizes);
             slots[slot] = BoatSlots.Read(Fit(items, size));
-            BoatSlots.WriteAll(ship, layout.Sizes, slots);
+            BoatSlots.WriteAll(ship, layout.Sizes, slots.ToArray());
         }
         else
         {
@@ -243,7 +250,7 @@ internal static partial class StoolWindowServer
             BoatSlots.Outrun(ship, $"chest {slot} saved");
         }
 
-        ModLog.Every($"StoolWindowServer.Write.{ship.m_uid}.{slot}", 2d,
+        ModLog.Every($"StoolWindowServer.Write.{ship.m_uid}.{slot}", SaveLogEvery,
             $"StoolWindowServer.Write: ship {ship.m_uid}, chest {slot}, shown {shown}, " +
             $"{BoatSlots.Read(items).Count} stacks, revision {ship.DataRevision}");
 
@@ -262,12 +269,12 @@ internal static partial class StoolWindowServer
     /// The player closed the window: everything they held on the boat is free again.
     internal static void Close(long peer, ZDOID shipId)
     {
-        List<int> freed = Locks.ReleaseShip(shipId.ToString(), peer);
+        int[] freed = Locks.ReleaseShip(shipId.ToString(), peer);
         Viewers.Remove(peer);
-        List<int> free = Settle(shipId, freed, false);
+        List<int> free = Settle(shipId, freed.ToList(), false);
         TidyFreed(shipId, free);
         Rebalance(shipId);
-        ModLog.Verbose($"StoolWindowServer.Close: peer {peer}, ship {shipId}, {freed.Count} chests freed, " +
+        ModLog.Verbose($"StoolWindowServer.Close: peer {peer}, ship {shipId}, {freed.Length} chests freed, " +
                        $"{free.Count} written or unchanged");
     }
 
@@ -386,7 +393,7 @@ internal static partial class StoolWindowServer
 
     private static bool Near(long peer, ZDO ship)
     {
-        ZDO player = VanillaChestViews.PlayerZdo(peer);
+        ZDO player = SeatViews.PlayerZdo(peer);
         bool near = Pretended.Contains(peer) ||
                     (player != null && Vector3.Distance(player.GetPosition(), ship.GetPosition()) <= MaxDistance);
         ModLog.Verbose($"StoolWindowServer.Near: peer {peer}, returns {near}");

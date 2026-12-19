@@ -8,7 +8,7 @@ using BoatStoolChests.Core;
 namespace BoatStoolChests.Features.StoolChests.Domain;
 
 /// <summary>A kind of item (prefab, quality, variant) and how many of it. Pure.</summary>
-internal readonly struct CraftStack
+internal readonly record struct CraftStack
 {
     internal CraftStack(string prefab, int quality, int variant, int amount)
     {

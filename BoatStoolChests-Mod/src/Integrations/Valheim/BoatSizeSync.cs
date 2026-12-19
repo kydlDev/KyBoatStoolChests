@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -52,7 +53,7 @@ internal static class BoatSizeSync
             size = new Vector2i(known.Width, known.Height);
         }
 
-        ModLog.Every($"BoatSizeSync.Apply.{prefabHash}", 5f,
+        ModLog.Every($"BoatSizeSync.Apply.{prefabHash}", LogEvery.Normal,
             $"BoatSizeSync.Apply: prefab {prefabHash}, read {read}, returns {size}");
         return size;
     }
@@ -67,9 +68,9 @@ internal static class BoatSizeSync
             _sentTo = ZNet.instance;
         }
 
-        bool fresh = !KyRpc.IsServer && ZNet.instance != null && seen.x > 0 &&
-                     (!Sent.TryGetValue(prefabHash, out SlotSize before) ||
-                      before.Width != seen.x || before.Height != seen.y);
+        bool client = !KyRpc.IsServer && ZNet.instance != null && seen.x > 0;
+        bool fresh = client && (!Sent.TryGetValue(prefabHash, out SlotSize before) ||
+                                before != new SlotSize(seen.x, seen.y));
         bool sent = false;
         if (fresh)
         {
@@ -84,7 +85,7 @@ internal static class BoatSizeSync
             }
         }
 
-        ModLog.Every($"BoatSizeSync.Report.{prefabHash}", 5f,
+        ModLog.Every($"BoatSizeSync.Report.{prefabHash}", LogEvery.Normal,
             $"BoatSizeSync.Report: prefab {prefabHash}, size {seen}, fresh {fresh}, returns {sent}");
         return sent;
     }

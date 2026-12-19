@@ -19,6 +19,12 @@ internal static class BoatSizeRule
     /// No boat chest is wider or taller than this; a bigger report is refused.
     internal const int MaxSide = 64;
 
+    // the columns of a file line: hash,width,height
+    private const int HashColumn = 0;
+    private const int WidthColumn = 1;
+    private const int HeightColumn = 2;
+    private const int LineColumns = 3;
+
     /// True when a chest of this size is believable.
     internal static bool IsPlausible(int width, int height)
     {
@@ -57,14 +63,10 @@ internal static class BoatSizeRule
         bad = 0;
         foreach (string line in (text ?? string.Empty).Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0))
         {
-            string[] part = line.Split(',');
-            if (part.Length == 3 &&
-                int.TryParse(part[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int hash) &&
-                int.TryParse(part[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int width) &&
-                int.TryParse(part[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int height) &&
-                IsPlausible(width, height))
+            int[] numbers = Numbers(line.Split(','));
+            if (numbers != null && IsPlausible(numbers[WidthColumn], numbers[HeightColumn]))
             {
-                sizes[hash] = new SlotSize(width, height);
+                sizes[numbers[HashColumn]] = new SlotSize(numbers[WidthColumn], numbers[HeightColumn]);
             }
             else
             {
@@ -78,5 +80,25 @@ internal static class BoatSizeRule
         }
 
         return sizes;
+    }
+
+    /// The three numbers of a line hash,width,height; null when the line has another shape or a part is no number.
+    private static int[] Numbers(string[] part)
+    {
+        int[] numbers = part.Length == LineColumns ? new int[LineColumns] : null;
+        for (int i = 0; numbers != null && i < LineColumns; i++)
+        {
+            if (!int.TryParse(part[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out numbers[i]))
+            {
+                numbers = null;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BoatSizeRule.Numbers({part.Length} parts): returns {numbers != null}");
+        }
+
+        return numbers;
     }
 }

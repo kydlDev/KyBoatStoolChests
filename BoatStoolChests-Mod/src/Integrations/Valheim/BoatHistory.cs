@@ -30,7 +30,7 @@ internal static class BoatHistory
         int stamped = 0;
         if (VanillaChestViews.Active && ZNet.instance != null && ZNet.instance.IsServer() && ZDOMan.instance != null)
         {
-            string stamp = SnapshotNames.Stamp(DateTime.UtcNow);
+            string stamp = SnapshotNames.Stamp(KyClock.UtcNow.UtcDateTime);
             BoatLedger.Poll();
             foreach (ZDO ship in Ships())
             {

@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using BoatStoolChests.Configuration;
+using BoatStoolChests.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -57,7 +58,8 @@ internal sealed class CraftChestProxies : MonoBehaviour
             }
         }
 
-        ModLog.Every("CraftChestProxies.Update", 10d, $"CraftChestProxies.Update: on {on}, {_proxies.Count} chests");
+        ModLog.Every("CraftChestProxies.Update", LogEvery.Slow,
+            $"CraftChestProxies.Update: on {on}, {_proxies.Count} chests");
     }
 
     private void OnDestroy()
@@ -84,7 +86,7 @@ internal sealed class CraftChestProxies : MonoBehaviour
         }
 
         string chests = string.Join(" ", slots);
-        ModLog.Every("CraftChestProxies.Gone", 2d,
+        ModLog.Every("CraftChestProxies.Gone", LogEvery.Often,
             $"CraftChestProxies.Gone: ship {ship}, chests {chests}, returns {removed} removed");
         return removed;
     }
@@ -139,7 +141,7 @@ internal sealed class CraftChestProxies : MonoBehaviour
             KyRpc.ToServer(CraftChestServer.ListMessage, package);
         }
 
-        ModLog.Every("CraftChestProxies.Ask", 10d, $"CraftChestProxies.Ask: {ships.Count} ships near");
+        ModLog.Every("CraftChestProxies.Ask", LogEvery.Slow, $"CraftChestProxies.Ask: {ships.Count} ships near");
     }
 
     private void OnChests(long sender, ZPackage package)
@@ -156,16 +158,14 @@ internal sealed class CraftChestProxies : MonoBehaviour
             if (ModSettings.StoolCraftingOn && AzuBoxes.Present && !StillGone((ship, slot)))
             {
                 offered.Add((ship, slot));
-                if (!_proxies.TryGetValue((ship, slot), out CraftProxy proxy))
+                CraftProxy proxy = _proxies.TryGetValue((ship, slot), out CraftProxy known)
+                    ? known
+                    : CraftProxy.Create(ship, slot, width, height);
+                if (proxy != null)
                 {
-                    proxy = CraftProxy.Create(ship, slot, width, height);
-                    if (proxy != null)
-                    {
-                        _proxies[(ship, slot)] = proxy;
-                    }
+                    _proxies[(ship, slot)] = proxy;
+                    proxy.Show(items);
                 }
-
-                proxy?.Show(items);
             }
         }
 
@@ -175,7 +175,7 @@ internal sealed class CraftChestProxies : MonoBehaviour
             _proxies.Remove(gone);
         }
 
-        ModLog.Every("CraftChestProxies.OnChests", 10d,
+        ModLog.Every("CraftChestProxies.OnChests", LogEvery.Slow,
             $"CraftChestProxies.OnChests: from {sender}, {count} offered, {_proxies.Count} kept");
     }
 

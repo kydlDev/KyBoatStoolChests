@@ -47,7 +47,7 @@ internal static class CraftChestServer
     {
         bool list = KyRpc.Register(ListMessage, OnList);
         bool take = KyRpc.Register(TakeMessage, OnTake);
-        bool put = KyRpc.Register(PutMessage, OnPut);
+        bool put = KyRpc.Register(PutMessage, CraftChestPut.OnPut);
         ModLog.Verbose($"CraftChestServer.Register: list {list}, take {take}, put {put}");
     }
 
@@ -82,19 +82,35 @@ internal static class CraftChestServer
                 if (items != null && BoatSlots.Read(items).Count > 0)
                 {
                     hidden.Add((slot, layout.Sizes[slot], items));
-                    if (!Offered.TryGetValue((ship.m_uid, slot), out Dictionary<long, float> peers))
-                    {
-                        peers = new Dictionary<long, float>();
-                        Offered[(ship.m_uid, slot)] = peers;
-                    }
-
-                    peers[peer] = Time.time;
+                    Remember(ship.m_uid, slot, peer);
                 }
             }
         }
 
         ModLog.Verbose($"CraftChestServer.Hidden: peer {peer}, returns {hidden.Count} chests");
         return hidden;
+    }
+
+    /// D-044: the chest was offered to the player now.
+    private static void Remember(ZDOID ship, int slot, long peer)
+    {
+        if (!Offered.TryGetValue((ship, slot), out Dictionary<long, float> peers))
+        {
+            peers = new Dictionary<long, float>();
+            Offered[(ship, slot)] = peers;
+        }
+
+        peers[peer] = Time.time;
+        ModLog.Every($"CraftChestServer.Remember.{ship}.{slot}", RuleLog.DetailSeconds,
+            $"CraftChestServer.Remember: ship {ship}, chest {slot}, peer {peer}, {peers.Count} players");
+    }
+
+    /// A hidden chest of a boat near the player: something a crafting mod may take from or store into.
+    internal static bool Usable(long peer, ZDO ship, ShipLayout layout, int slot)
+    {
+        bool usable = ShipLayout.Holds(layout, slot) && Near(peer, ship) && slot != ship.GetInt(BoatSlots.ShownHash);
+        ModLog.Verbose($"CraftChestServer.Usable: peer {peer}, chest {slot}, returns {usable}");
+        return usable;
     }
 
     /// Removes what the player's crafting used; returns how many items were removed.
@@ -110,76 +126,47 @@ internal static class CraftChestServer
             ModLog.Warn($"CraftChestServer.Take: chest {slot} of ship {shipId} is open in a player's window, the " +
                         $"craft of peer {peer} got nothing from it");
         }
-        else if (layout != null && slot >= 0 && slot < layout.Sizes.Count && Near(peer, ship) &&
-                 slot != ship.GetInt(BoatSlots.ShownHash))
+        else if (Usable(peer, ship, layout, slot))
         {
-            List<ItemDrop.ItemData> items = BoatSlots.Read(StoolWindowServer.Current(ship, slot));
-            foreach (CraftStack want in taken)
-            {
-                int left = want.Amount;
-                foreach (ItemDrop.ItemData item in Enumerable.Reverse(items)
-                             .Where(i => want.IsKind(CraftItems.Name(i), i.m_quality, i.m_variant)).ToList())
-                {
-                    int part = Mathf.Min(left, item.m_stack);
-                    item.m_stack -= part;
-                    left -= part;
-                    removed += part;
-                }
-            }
-
-            items.RemoveAll(i => i.m_stack <= 0);
-            if (removed > 0)
-            {
-                StoolWindowServer.Store(ship, layout, slot, BoatSlots.Save(items, layout.Sizes[slot]));
-                ModLog.State("stool chest used for crafting", "stored", "taken",
-                    $"ship {shipId}, slot {slot}, peer {peer}, {removed} items");
-            }
+            removed = Remove(ship, layout, slot, taken);
+        }
+        else
+        {
+            // no hidden chest of a boat near the player: nothing is taken
         }
 
         ModLog.Verbose($"CraftChestServer.Take: peer {peer}, ship {shipId}, slot {slot}, returns {removed}");
         return removed;
     }
 
-    /// Items a mod stored through a stool chest; what does not fit drops as a cargo crate at the boat, never lost.
-    private static void OnPut(long sender, ZPackage package)
+    /// Takes the crafted amounts out of the chest (last stacks first); returns how many items were removed.
+    private static int Remove(ZDO ship, ShipLayout layout, int slot, IReadOnlyList<CraftStack> taken)
     {
-        ZDOID shipId = package.ReadZDOID();
-        int slot = package.ReadInt();
-        List<ItemDrop.ItemData> added = BoatSlots.Read(package.ReadByteArray());
-        ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
-        ShipLayout layout = ship != null ? VanillaChestViews.LayoutOf(ship) : null;
-        if (layout != null && slot >= 0 && slot < layout.Sizes.Count && Near(sender, ship) &&
-            slot != ship.GetInt(BoatSlots.ShownHash) && !StoolWindowServer.CraftMayTake(shipId, slot, sender))
+        int removed = 0;
+        List<ItemDrop.ItemData> items = BoatSlots.Read(StoolWindowServer.Current(ship, slot));
+        foreach (CraftStack want in taken)
         {
-            // D-044: the chest is open in a window; what the mod stored lands in a crate at the boat, never lost
-            CrateDropper.Drop(ship.GetPosition(), new List<(byte[], int, int)>
-                { (BoatSlots.Save(added, new SlotSize(8, 8)), 8, 8) });
-            ModLog.Warn($"CraftChestServer.OnPut: chest {slot} is open in a player's window, {added.Count} stacks " +
-                        "went into a cargo crate");
-        }
-        else if (layout != null && slot >= 0 && slot < layout.Sizes.Count && Near(sender, ship) &&
-                 slot != ship.GetInt(BoatSlots.ShownHash))
-        {
-            SlotSize size = layout.Sizes[slot];
-            List<ItemDrop.ItemData> items = BoatSlots.Read(StoolWindowServer.Current(ship, slot));
-            items.AddRange(added);
-            byte[] laid = BoatSlots.Layout(items, new[] { size })[0];
-            List<ItemDrop.ItemData> all = BoatSlots.Read(laid);
-            var kept = all.Where(i => i.m_gridPos.y < size.Height).ToList();
-            var over = all.Where(i => i.m_gridPos.y >= size.Height).ToList();
-            StoolWindowServer.Store(ship, layout, slot, BoatSlots.Save(kept, size));
-            if (over.Count > 0)
+            int left = want.Amount;
+            foreach (ItemDrop.ItemData item in Enumerable.Reverse(items)
+                         .Where(i => want.IsKind(CraftItems.Name(i), i.m_quality, i.m_variant)).ToList())
             {
-                over.ForEach(i => i.m_gridPos = new Vector2i(i.m_gridPos.x, i.m_gridPos.y - size.Height));
-                CrateDropper.Drop(ship.GetPosition(),
-                    new List<(byte[], int, int)> { (BoatSlots.Save(over, size), size.Width, size.Height) });
+                int part = Mathf.Min(left, item.m_stack);
+                item.m_stack -= part;
+                left -= part;
+                removed += part;
             }
-
-            ModLog.State("stool chest filled by a mod", "stored", "added",
-                $"ship {shipId}, slot {slot}, {added.Count} stacks, {over.Count} into a crate");
         }
 
-        ModLog.Verbose($"CraftChestServer.OnPut: sender {sender}, slot {slot}, {added.Count} stacks");
+        items.RemoveAll(i => i.m_stack <= 0);
+        if (removed > 0)
+        {
+            StoolWindowServer.Store(ship, layout, slot, BoatSlots.Save(items, layout.Sizes[slot]));
+            ModLog.State("stool chest used for crafting", "stored", "taken",
+                $"ship {ship.m_uid}, slot {slot}, {removed} items");
+        }
+
+        ModLog.Verbose($"CraftChestServer.Remove: ship {ship.m_uid}, slot {slot}, returns {removed}");
+        return removed;
     }
 
     /// D-044: offered only while no other player's window holds the chest or is about to show it (a save that waits for
@@ -194,7 +181,7 @@ internal static class CraftChestServer
 
     private static bool Near(long peer, ZDO ship)
     {
-        ZDO player = VanillaChestViews.PlayerZdo(peer);
+        ZDO player = SeatViews.PlayerZdo(peer);
         bool near = player != null && Vector3.Distance(player.GetPosition(), ship.GetPosition()) <= Range;
         ModLog.Verbose($"CraftChestServer.Near: peer {peer}, returns {near}");
         return near;

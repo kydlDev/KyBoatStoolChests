@@ -1,8 +1,9 @@
 // AzuBoxes.cs - the two AzuCraftyBoxes API calls, found by reflection: no build dependency on that mod.
 
-using System;
 using System.Reflection;
+using System;
 using BepInEx.Bootstrap;
+using BoatStoolChests.Core;
 using HarmonyLib;
 using KydlCore.Common;
 
@@ -24,7 +25,7 @@ internal static class AzuBoxes
         {
             Find();
             bool present = _add != null && _remove != null;
-            ModLog.Every("AzuBoxes.Present", 30d, $"AzuBoxes.Present: returns {present}");
+            ModLog.Every("AzuBoxes.Present", LogEvery.Rare, $"AzuBoxes.Present: returns {present}");
             return present;
         }
     }

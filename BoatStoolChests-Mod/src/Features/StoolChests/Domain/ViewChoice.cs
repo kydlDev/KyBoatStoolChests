@@ -27,6 +27,10 @@ internal static class ViewChoice
         {
             view = rememberedView;
         }
+        else
+        {
+            // not seated and no recent seat: no view
+        }
 
         if (RuleLog.IsOn())
         {

@@ -53,7 +53,7 @@ internal sealed class WindowOpening
 }
 
 /// <summary>One chest of an opened window: size and items.</summary>
-internal readonly struct WindowSection
+internal readonly record struct WindowSection
 {
     internal WindowSection(int slot, int width, int height, byte[] items)
     {

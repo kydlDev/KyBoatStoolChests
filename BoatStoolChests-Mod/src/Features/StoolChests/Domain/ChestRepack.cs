@@ -9,9 +9,18 @@ namespace BoatStoolChests.Features.StoolChests.Domain;
 /// <summary>
 ///     One stack in a chest as the repack rule sees it: what it is, how many, and how many fit on a stack.
 /// </summary>
-public readonly struct RepackItem
+public readonly record struct RepackItem
 {
-    public RepackItem(string prefab, int stack, int quality, int variant, int maxStack, string data = "")
+    public RepackItem(string prefab, int stack, int quality, int variant, int maxStack)
+        : this(prefab, stack, quality, variant, maxStack, string.Empty)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"RepackItem(prefab={prefab}): no item data");
+        }
+    }
+
+    public RepackItem(string prefab, int stack, int quality, int variant, int maxStack, string data)
     {
         Data = data;
         Prefab = prefab;
@@ -37,7 +46,7 @@ public readonly struct RepackItem
 }
 
 /// <summary>A stack after the repack: which input stack it continues, its new size and its new cell.</summary>
-public readonly struct RepackPlace
+public readonly record struct RepackPlace
 {
     public RepackPlace(int source, int stack, int x, int y)
     {

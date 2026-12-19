@@ -59,7 +59,7 @@ public class LockBookTests
         var book = new LockBook();
         book.TryAcquire(Ship, 1, 7);
         book.TryAcquire(Ship, 2, 8);
-        List<(string Ship, int Slot)> freed = book.ReleaseGone(new long[] { 8 });
+        IReadOnlyList<(string Ship, int Slot)> freed = book.ReleaseGone(new long[] { 8 });
         Assert.That(freed, Is.EqualTo(new[] { (Ship, 1) }));
         Assert.That(book.HolderOf(Ship, 1), Is.EqualTo(LockBook.NoHolder));
         Assert.That(book.HolderOf(Ship, 2), Is.EqualTo(8));

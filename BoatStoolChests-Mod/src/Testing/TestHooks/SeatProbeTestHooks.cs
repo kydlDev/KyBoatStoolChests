@@ -14,6 +14,8 @@ namespace BoatStoolChests.Testing.TestHooks;
 /// </summary>
 internal static class SeatProbeTestHooks
 {
+    private const float SeatLift = 0.3f;
+
     /// Sits the local player on stool number index of the ship: "sitting on stool 0 (name)".
     [TestHook("BoatStoolChests.seat.sit")]
     private static string Sit(GameObject ship, int index)
@@ -53,7 +55,7 @@ internal static class SeatProbeTestHooks
         }
 
         Transform seat = chair.m_attachPoint != null ? chair.m_attachPoint : chair.transform;
-        player.transform.position = seat.position + Vector3.up * 0.3f;
+        player.transform.position = seat.position + Vector3.up * SeatLift;
         bool sat = chair.Interact(player, false, false);
         return $"sitting on stool {index} ({chair.name}), interact {sat}, attached {player.IsAttached()}, " +
                $"distance {Vector3.Distance(player.transform.position, chair.transform.position):0.0} " +

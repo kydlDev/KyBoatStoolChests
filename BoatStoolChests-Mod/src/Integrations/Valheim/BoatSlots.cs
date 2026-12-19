@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 
@@ -168,7 +169,7 @@ internal static class BoatSlots
     {
         uint before = ship.DataRevision;
         ship.DataRevision = RevisionRule.Ahead(before);
-        ModLog.Every($"BoatSlots.Outrun.{ship.m_uid}", 2d,
+        ModLog.Every($"BoatSlots.Outrun.{ship.m_uid}", LogEvery.Often,
             $"BoatSlots.Outrun: ship {ship.m_uid}, {what}, owner {ship.GetOwner()}, revision {before} to " +
             $"{ship.DataRevision}");
         return ship.DataRevision;
@@ -176,7 +177,7 @@ internal static class BoatSlots
 
     /// Writes every slot back (the server takes the ship ZDO first): the shown view goes into the boat chest in its
     /// width, the others into their keys; while the mast overview is shown everything goes into the boat chest.
-    internal static void WriteAll(ZDO ship, IReadOnlyList<SlotSize> sizes, IReadOnlyList<List<ItemDrop.ItemData>> slots)
+    internal static void WriteAll(ZDO ship, IReadOnlyList<SlotSize> sizes, List<ItemDrop.ItemData>[] slots)
     {
         int shown = ship.GetInt(ShownHash);
         SlotSize[] view = new[] { sizes[0] };

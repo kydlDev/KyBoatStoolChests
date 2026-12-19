@@ -14,10 +14,10 @@ namespace BoatStoolChests.Features.StoolChests.Domain;
 public sealed class LockBook
 {
     /// Nobody.
-    public const long NoHolder = 0;
+    public static long NoHolder { get; } = 0;
 
     /// The view number of the mast overview (BoatSlots.ShowsMast).
-    public const int MastView = -1;
+    public static int MastView { get; } = -1;
 
     private readonly Dictionary<(string Ship, int Slot), long> _holders = new();
 
@@ -73,10 +73,10 @@ public sealed class LockBook
     }
 
     /// Lets go of every chest of the boat that the player holds; returns the slots that were freed.
-    public List<int> ReleaseShip(string ship, long player)
+    public int[] ReleaseShip(string ship, long player)
     {
         var freed = _holders.Where(h => h.Key.Ship == ship && h.Value == player).Select(h => h.Key.Slot)
-            .OrderBy(s => s).ToList();
+            .OrderBy(s => s).ToArray();
         foreach (int slot in freed)
         {
             _holders.Remove((ship, slot));
@@ -84,14 +84,14 @@ public sealed class LockBook
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"LockBook.ReleaseShip(ship={ship}, player={player}): returns {freed.Count} freed");
+            RuleLog.Verbose($"LockBook.ReleaseShip(ship={ship}, player={player}): returns {freed.Length} freed");
         }
 
         return freed;
     }
 
     /// Lets go of everything the players that are no longer connected held; returns the freed (boat, slot) pairs.
-    public List<(string Ship, int Slot)> ReleaseGone(ICollection<long> connected)
+    public IReadOnlyList<(string Ship, int Slot)> ReleaseGone(ICollection<long> connected)
     {
         var freed = _holders.Where(h => !connected.Contains(h.Value)).Select(h => h.Key)
             .ToList();

@@ -14,6 +14,8 @@ namespace BoatStoolChests.Testing.TestHooks;
 /// </summary>
 internal static class CraftTestHooks
 {
+    private const int ShownChests = 3;
+
     /// Replaces the chest of the slot with one stack and records it: "put 20 Wood".
     [TestHook("BoatStoolChests.craft.put")]
     private static string Put(GameObject ship, int slot, string prefab, int count)
@@ -61,7 +63,7 @@ internal static class CraftTestHooks
                     prefab))
                 .ToList();
             int pockets = Of(Player.m_localPlayer.GetInventory().GetAllItems(), prefab);
-            result = string.Join(", ", chests.Take(3).Select((n, s) => $"chest{s} {n}")) +
+            result = string.Join(", ", chests.Take(ShownChests).Select((n, s) => $"chest{s} {n}")) +
                      $", pockets {pockets}, total {chests.Sum() + pockets}";
         }
 

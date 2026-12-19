@@ -134,7 +134,16 @@ public class PropertyTests
     public void StoolChest_IsAlwaysFiveToEightWideAndAtLeastTwoHigh()
     {
         Props.Check(Prop.ForAll(Gen.Choose(-10, 100).ToArbitrary(), Gen.Choose(-10, 100).ToArbitrary(),
-            (w, h) => ChestSize.Width(w) >= 5 && ChestSize.Width(w) <= 8 && ChestSize.Height(h) >= 2 &&
-                      (h < 2 || ChestSize.Height(h) == h)));
+            (w, h) => FiveToEightWide(w) && AtLeastTwoHigh(h)));
+    }
+
+    private static bool FiveToEightWide(int boatWidth)
+    {
+        return ChestSize.Width(boatWidth) >= 5 && ChestSize.Width(boatWidth) <= 8;
+    }
+
+    private static bool AtLeastTwoHigh(int boatHeight)
+    {
+        return ChestSize.Height(boatHeight) >= 2 && (boatHeight < 2 || ChestSize.Height(boatHeight) == boatHeight);
     }
 }

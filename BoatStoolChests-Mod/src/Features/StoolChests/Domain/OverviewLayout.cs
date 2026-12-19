@@ -68,13 +68,11 @@ public sealed class OverviewLayout
         return rows;
     }
 
-    /// The chest that owns the row of the window (-1 when the row is outside); its row is returned in
-    /// <paramref name="localRow" />
-    /// .
-    public int Locate(int row, out int localRow)
+    /// The chest that owns the row of the window (Slot -1 when the row is outside) and the row inside that chest.
+    public (int Slot, int LocalRow) Locate(int row)
     {
         int slot = -1;
-        localRow = 0;
+        int localRow = 0;
         for (int s = 0; s < _rows.Count && slot < 0; s++)
         {
             if (row >= _offsets[s] && row < _offsets[s] + _rows[s])
@@ -89,7 +87,7 @@ public sealed class OverviewLayout
             RuleLog.Verbose($"OverviewLayout.Locate(row={row}): returns slot {slot}, local row {localRow}");
         }
 
-        return slot;
+        return (slot, localRow);
     }
 
     /// True when the chest needs more rows than the window has for it (the window must be built again).

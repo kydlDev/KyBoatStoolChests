@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 
@@ -41,8 +42,12 @@ internal static class ChestTidier
                 Tidy(ship, layout, shown);
             }
         }
+        else
+        {
+            // the chest stays open, or was not open: nothing to tidy yet
+        }
 
-        ModLog.Every("ChestTidier.Watch", 5d, $"ChestTidier.Watch: {OpenShips.Count} boat chests open");
+        ModLog.Every("ChestTidier.Watch", LogEvery.Normal, $"ChestTidier.Watch: {OpenShips.Count} boat chests open");
     }
 
     /// Tidies one chest of the ship; true when its cells were rewritten (the item total stays the same).

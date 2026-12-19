@@ -2,9 +2,10 @@
 // over a container that is never sent to the network.
 
 using System;
+using BoatStoolChests.Core;
 using KydlCore.Common;
-using UnityEngine;
 using Object = UnityEngine.Object;
+using UnityEngine;
 
 namespace BoatStoolChests.Integrations.Valheim;
 
@@ -26,10 +27,10 @@ internal static class LocalChestWindow
     internal static bool Muted { get; set; }
 
     /// The items after every change (saved inventory bytes).
-    internal static event Action<byte[]> Changed;
+    internal static event EventHandler<ChestBytesEventArgs> Changed;
 
     /// The window was closed.
-    internal static event Action Closed;
+    internal static event EventHandler<ChestBytesEventArgs> Closed;
 
     /// Opens a window with the given name, size and items (saved inventory bytes, may be null); true when shown.
     internal static bool Open(string name, int width, int height, byte[] items)
@@ -70,7 +71,7 @@ internal static class LocalChestWindow
             Object.Destroy(_host);
             _host = null;
             Chest = null;
-            Closed?.Invoke();
+            Closed?.Invoke(null, new ChestBytesEventArgs(null));
         }
 
         ModLog.Verbose($"LocalChestWindow.Close: had a window {had}");
@@ -95,7 +96,7 @@ internal static class LocalChestWindow
         }
 
         byte[] bytes = Items();
-        Changed?.Invoke(bytes);
+        Changed?.Invoke(null, new ChestBytesEventArgs(bytes));
         ModLog.Verbose($"LocalChestWindow.OnChanged: {bytes.Length} bytes");
     }
 
@@ -131,12 +132,29 @@ internal sealed class LocalChestFollower : MonoBehaviour
         {
             LocalChestWindow.ClosedByGame();
         }
+        else
+        {
+            // not open yet: the game builds the window
+        }
 
-        ModLog.Every("LocalChestFollower.Update", 5f, $"LocalChestFollower.Update: open {open}, seen open {_seenOpen}");
+        ModLog.Every("LocalChestFollower.Update", LogEvery.Normal,
+            $"LocalChestFollower.Update: open {open}, seen open {_seenOpen}");
     }
 
     private void OnDestroy()
     {
         ModLog.Verbose($"LocalChestFollower.OnDestroy: seen open {_seenOpen}, by {Environment.StackTrace}");
     }
+}
+
+/// <summary>The saved items of the local chest window after a change (Inventory.Save bytes).</summary>
+internal sealed class ChestBytesEventArgs : EventArgs
+{
+    internal ChestBytesEventArgs(byte[] items)
+    {
+        Items = items;
+        ModLog.Verbose($"ChestBytesEventArgs: {items?.Length ?? 0} bytes");
+    }
+
+    internal byte[] Items { get; }
 }

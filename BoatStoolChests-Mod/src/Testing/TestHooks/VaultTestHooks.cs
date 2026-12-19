@@ -57,7 +57,7 @@ internal static class VaultTestHooks
         {
             List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(zdo, layout.Sizes);
             slots[slot] = new List<ItemDrop.ItemData>();
-            BoatSlots.WriteAll(zdo, layout.Sizes, slots);
+            BoatSlots.WriteAll(zdo, layout.Sizes, slots.ToArray());
             result = $"emptied slot {slot}";
         }
 

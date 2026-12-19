@@ -2,6 +2,7 @@
 // kydl:read-only-observer - the patch only compares the player who pressed Shift+E; it never drives a creature.
 
 using System.Collections.Generic;
+using BoatStoolChests.Core;
 using BoatStoolChests.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;
@@ -28,7 +29,7 @@ internal static class ChairInteractPatch
             run = false;
         }
 
-        ModLog.Every("ChairInteractPatch.Prefix", 2d,
+        ModLog.Every("ChairInteractPatch.Prefix", LogEvery.Often,
             $"ChairInteractPatch.Prefix: alt {alt}, hold {hold}, returns run={run}");
         return run;
     }
@@ -52,7 +53,8 @@ internal static class ChairHoverPatch
             __result += $"\n[<color=yellow><b>{StoolKey.Label()}</b></color>] {what}";
         }
 
-        ModLog.Every("ChairHoverPatch.Postfix", 5d, $"ChairHoverPatch.Postfix: returns {__result.Length} characters");
+        ModLog.Every("ChairHoverPatch.Postfix", LogEvery.Normal,
+            $"ChairHoverPatch.Postfix: returns {__result.Length} characters");
     }
 
     /// The number of the stool on its boat (1, 2, 3 ...), the same number as its chest slot.
@@ -65,7 +67,7 @@ internal static class ChairHoverPatch
             Numbers[id] = number;
         }
 
-        ModLog.Every("ChairHoverPatch.StoolNumber", 5d, $"ChairHoverPatch.StoolNumber: returns {number}");
+        ModLog.Every("ChairHoverPatch.StoolNumber", LogEvery.Normal, $"ChairHoverPatch.StoolNumber: returns {number}");
         return number;
     }
 }

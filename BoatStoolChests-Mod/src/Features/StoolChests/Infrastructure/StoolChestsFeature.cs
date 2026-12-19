@@ -61,7 +61,7 @@ internal sealed class StoolChestsFeature : IFeature
     {
         ModLog.State("stool chests feature", "started", "stopped", "boat chest views off, stored items stay");
         VanillaChestViews.Active = false;
-        VanillaChestViews.ClearForced();
+        SeatViews.ClearForced();
         HubTabs.RemoveChestsTab();
         Object.Destroy(_host);
         _host = null;

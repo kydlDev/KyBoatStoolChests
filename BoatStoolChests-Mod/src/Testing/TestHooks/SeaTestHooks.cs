@@ -15,6 +15,21 @@ internal static class SeaTestHooks
 {
     private const float Deep = 8f;
     private const int MaxSpots = 8;
+    private const float HopSeconds = 6f; // a teleport takes this long at most
+    private const float DeckHeight = 1.5f;
+    private const float LowerHeight = 0.5f;
+    private const float Upright = 0.9f; // the hull's up vector against the world's: above this it stands upright
+    private const float Shallow = 2f; // ground less than this below the surface: aground
+    private const float SettledHeight = 1.5f;
+    private const float StillSpeed = 0.5f;
+    private const int GridReach = 9000;
+    private const int GridStep = 3000;
+    private const int OceanProbes = 5; // the spot and four points around it
+    private const float OceanDepth = 14f;
+    private const float SearchStep = 150f;
+    private const float SearchReach = 3000f;
+    private const int Directions = 16;
+    private const float SpotHeight = 2f;
     private static readonly List<Vector3> Spots = new();
     private static Vector3 _mark;
     private static int _spot = -1;
@@ -59,7 +74,7 @@ internal static class SeaTestHooks
             {
                 _spot++;
                 player.TeleportTo(Spots[_spot], Quaternion.identity, true);
-                _hopUntil = Time.time + 6f;
+                _hopUntil = Time.time + HopSeconds;
                 result = $"moving to spot {_spot} of {Spots.Count}";
             }
             else
@@ -84,7 +99,7 @@ internal static class SeaTestHooks
             result = boat.IsPlayerInBoat(player) ? "aboard" : "boarding";
             if (result == "boarding" && !player.IsTeleporting())
             {
-                player.TeleportTo(ship.transform.position + Vector3.up * 1.5f, ship.transform.rotation, false);
+                player.TeleportTo(ship.transform.position + Vector3.up * DeckHeight, ship.transform.rotation, false);
             }
         }
 
@@ -121,7 +136,7 @@ internal static class SeaTestHooks
         if (player != null && body != null && ZoneSystem.instance != null)
         {
             Vector3 at = player.transform.position + player.transform.forward * 6f;
-            at.y = ZoneSystem.instance.m_waterLevel + 0.5f;
+            at.y = ZoneSystem.instance.m_waterLevel + LowerHeight;
             var upright = Quaternion.Euler(0f, ship.transform.eulerAngles.y, 0f);
             ship.transform.SetPositionAndRotation(at, upright);
             body.position = at;
@@ -140,8 +155,8 @@ internal static class SeaTestHooks
     private static string ZoneReady()
     {
         Player player = Player.m_localPlayer;
-        bool ready = player != null && ZoneSystem.instance != null && !player.IsTeleporting() &&
-                     ZoneSystem.instance.IsZoneLoaded(player.transform.position) &&
+        bool standing = player != null && ZoneSystem.instance != null && !player.IsTeleporting();
+        bool ready = standing && ZoneSystem.instance.IsZoneLoaded(player.transform.position) &&
                      ZoneSystem.instance.IsZoneLoaded(player.transform.position + player.transform.forward * 20f);
         string result = ready ? "zone ready" : "zone loading";
         ModLog.Verbose($"SeaTestHooks.ZoneReady: returns {result}");
@@ -162,17 +177,21 @@ internal static class SeaTestHooks
             float ground = ZoneSystem.instance.GetGroundHeight(ship.transform.position);
             float up = Vector3.Dot(ship.transform.up, Vector3.up);
             string state = "afloat";
-            if (up < 0.9f)
+            if (up < Upright)
             {
                 state = "capsized";
             }
-            else if (ground >= water - 2f)
+            else if (ground >= water - Shallow)
             {
                 state = "aground";
             }
-            else if (Mathf.Abs(y - water) > 1.5f || Mathf.Abs(body.linearVelocity.y) > 0.5f)
+            else if (Mathf.Abs(y - water) > SettledHeight || Mathf.Abs(body.linearVelocity.y) > StillSpeed)
             {
                 state = "airborne";
+            }
+            else
+            {
+                // upright, over deep water and settled: afloat
             }
 
             result = FormattableString.Invariant($"{state} y {y:0.0} water {water:0.0} up {up:0.00}");
@@ -187,9 +206,9 @@ internal static class SeaTestHooks
     private static string Heights()
     {
         var parts = new List<string>();
-        for (int x = -9000; x <= 9000; x += 3000)
+        for (int x = -GridReach; x <= GridReach; x += GridStep)
         {
-            for (int z = -9000; z <= 9000; z += 3000)
+            for (int z = -GridReach; z <= GridReach; z += GridStep)
             {
                 float h = WorldGenerator.instance.GetHeight(x, z);
                 int biome = (int)WorldGenerator.instance.GetBiome(x, z);
@@ -240,11 +259,12 @@ internal static class SeaTestHooks
         WorldGenerator generator = WorldGenerator.instance;
         bool open = generator != null;
         float[] offsets = { 0f, 100f, -100f };
-        for (int i = 0; open && i < 5; i++)
+        for (int i = 0; open && i < OceanProbes; i++)
         {
             float px = x + (i == 1 || i == 2 ? offsets[i] : 0f);
             float pz = z + (i == 3 || i == 4 ? offsets[i - 2] : 0f);
-            open = generator.GetBiome(px, pz) == Heightmap.Biome.Ocean && generator.GetHeight(px, pz) < water - 14f;
+            open = generator.GetBiome(px, pz) == Heightmap.Biome.Ocean &&
+                   generator.GetHeight(px, pz) < water - OceanDepth;
         }
 
         return open;
@@ -252,15 +272,15 @@ internal static class SeaTestHooks
 
     private static void FindSpots(Vector3 origin, float water)
     {
-        for (float radius = 150f; radius <= 3000f && Spots.Count < MaxSpots; radius += 150f)
+        for (float radius = SearchStep; radius <= SearchReach && Spots.Count < MaxSpots; radius += SearchStep)
         {
-            for (int step = 0; step < 16 && Spots.Count < MaxSpots; step++)
+            for (int step = 0; step < Directions && Spots.Count < MaxSpots; step++)
             {
                 float angle = step * Mathf.PI / 8f;
                 var at = new Vector3(origin.x + Mathf.Cos(angle) * radius, 0f, origin.z + Mathf.Sin(angle) * radius);
                 if (IsOpenOcean(at.x, at.z, water))
                 {
-                    at.y = water + 2f;
+                    at.y = water + SpotHeight;
                     Spots.Add(at);
                 }
             }

@@ -11,7 +11,7 @@ namespace BoatStoolChests.Features.StoolChests.Domain;
 /// <summary>
 ///     One item cell of a chest as the journal lists it (readable audit line; the saved blob is the truth).
 /// </summary>
-public readonly struct JournalItem
+public readonly record struct JournalItem
 {
     public JournalItem(int x, int y, string prefab, int stack, int quality, int variant)
     {
@@ -41,8 +41,17 @@ public readonly struct JournalItem
 /// </summary>
 public sealed class JournalChest
 {
+    public JournalChest(string key, int width, int height, byte[] items, IReadOnlyList<JournalItem> cells)
+        : this(key, width, height, items, cells, string.Empty)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"JournalChest(key={key}): no world");
+        }
+    }
+
     public JournalChest(string key, int width, int height, byte[] items, IReadOnlyList<JournalItem> cells,
-        string world = "")
+        string world)
     {
         Key = key;
         World = world ?? string.Empty;
@@ -89,6 +98,18 @@ internal static class JournalFormat
 
     private const int WorldColumn = 11;
 
+    // the other columns by name (kind is column 0)
+    private const int KeyColumn = 1;
+    private const int WidthColumn = 2;
+    private const int HeightColumn = 3;
+    private const int XColumn = 4;
+    private const int YColumn = 5;
+    private const int PrefabColumn = 6;
+    private const int StackColumn = 7;
+    private const int QualityColumn = 8;
+    private const int VariantColumn = 9;
+    private const int DataColumn = 10;
+
     internal static string Serialize(IReadOnlyList<JournalChest> chests)
     {
         var text = new StringBuilder();
@@ -126,35 +147,34 @@ internal static class JournalFormat
         byte[] items = null;
         bad = 0;
         // Stryker disable once String : a missing text holds no chest line either way
-        foreach (string raw in (text ?? string.Empty).Split('\n'))
+        string all = text ?? string.Empty;
+        foreach (string raw in all.Split('\n'))
         {
-            string line = raw.TrimEnd('\r');
-            string[] part = line.Split(',');
+            string[] part = raw.TrimEnd('\r').Split(',');
             if (part[0] == "chest")
             {
                 Flush(chests, key, width, height, items, cells, world);
                 cells = new List<JournalItem>();
-                key = null;
-                items = null;
                 world = part.Length > WorldColumn ? part[WorldColumn] : string.Empty;
                 if (!TryChest(part, out key, out width, out height, out items))
                 {
                     bad++;
-                    key = null;
                 }
             }
-            else if (part[0] == "item" && key != null && part.Length > 1 && part[1] == key &&
-                     TryItem(part, out JournalItem item))
+            else if (IsItemOf(part, key) && TryItem(part, out JournalItem item))
             {
                 cells.Add(item);
+            }
+            else
+            {
+                // the header, a comment, or an item of a chest that could not be read: skipped
             }
         }
 
         Flush(chests, key, width, height, items, cells, world);
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose(
-                $"JournalFormat.Parse(length={text?.Length ?? 0}): returns {chests.Count} chests, bad={bad}");
+            RuleLog.Verbose($"JournalFormat.Parse(length={all.Length}): returns {chests.Count} chests, bad={bad}");
         }
 
         return chests;
@@ -182,15 +202,15 @@ internal static class JournalFormat
         width = 0;
         height = 0;
         items = null;
-        bool ok = part.Length >= Columns && part.Length <= Columns + 1 && ChestKey.TryParse(part[1], out _, out _) &&
-                  Int(part[2], out width) &&
-                  Int(part[3], out height) && width > 0 && height > 0;
+        bool ok = HasColumns(part) && ChestKey.TryParse(part[KeyColumn], out _, out _) &&
+                  Int(part[WidthColumn], out width) && Int(part[HeightColumn], out height);
+        ok = ok && width > 0 && height > 0;
         if (ok)
         {
             try
             {
-                items = Convert.FromBase64String(part[10]);
-                key = part[1];
+                items = Convert.FromBase64String(part[DataColumn]);
+                key = part[KeyColumn];
             }
             catch (FormatException e)
             {
@@ -204,23 +224,46 @@ internal static class JournalFormat
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"JournalFormat.TryChest(key={RuleLog.Shown(part.Length > 1 ? part[1] : null)}): " +
-                            $"returns {ok}");
+            RuleLog.Verbose($"JournalFormat.TryChest(parts={part.Length}, key={RuleLog.Shown(key)}): returns {ok}");
         }
 
         return ok;
+    }
+
+    /// A row with the columns of the format (and the optional world column).
+    private static bool HasColumns(string[] part)
+    {
+        bool has = part.Length >= Columns && part.Length <= Columns + 1;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"JournalFormat.HasColumns(parts={part.Length}): returns {has}");
+        }
+
+        return has;
+    }
+
+    /// An item row of the chest key (null: the last chest row could not be read, its items are skipped).
+    private static bool IsItemOf(string[] part, string key)
+    {
+        bool mine = part[0] == "item" && key != null && part.Length > KeyColumn && part[KeyColumn] == key;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"JournalFormat.IsItemOf(key={RuleLog.Shown(key)}): returns {mine}");
+        }
+
+        return mine;
     }
 
     private static bool TryItem(string[] part, out JournalItem item)
     {
         item = default;
         int x = 0, y = 0, stack = 0, quality = 0, variant = 0;
-        bool ok = part.Length >= Columns && part.Length <= Columns + 1 && Int(part[4], out x) && Int(part[5], out y) &&
-                  Int(part[7], out stack) &&
-                  Int(part[8], out quality) && Int(part[9], out variant);
+        bool ok = HasColumns(part) && Int(part[XColumn], out x) && Int(part[YColumn], out y);
+        ok = ok && Int(part[StackColumn], out stack) && Int(part[QualityColumn], out quality) &&
+             Int(part[VariantColumn], out variant);
         if (ok)
         {
-            item = new JournalItem(x, y, part[6], stack, quality, variant);
+            item = new JournalItem(x, y, part[PrefabColumn], stack, quality, variant);
         }
 
         if (RuleLog.IsOn())

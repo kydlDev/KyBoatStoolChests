@@ -46,7 +46,7 @@ internal static class SlotPlan
 }
 
 /// <summary>The size of one chest (slot) in cells.</summary>
-public readonly struct SlotSize
+public readonly record struct SlotSize
 {
     public SlotSize(int width, int height)
     {
@@ -64,7 +64,7 @@ public readonly struct SlotSize
 }
 
 /// <summary>A merged stack and the slot it goes to.</summary>
-public readonly struct SlotPlace
+public readonly record struct SlotPlace
 {
     public SlotPlace(int slot, RepackPlace place)
     {

@@ -15,6 +15,12 @@ namespace BoatStoolChests.Testing.TestHooks;
 /// </summary>
 internal static class VanillaViewTestHooks
 {
+    private const int StoneCount = 3;
+    private const int WoodCount = 7;
+    private const int Stools = 3;
+    private const int ThirdStool = 2;
+    private const int StackCount = 5;
+
     /// Boat chest 3 Stone, stool 0 7 Wood, nothing shown but the boat chest: "filled".
     [TestHook("BoatStoolChests.s1.fill")]
     private static string Fill(GameObject ship)
@@ -24,8 +30,8 @@ internal static class VanillaViewTestHooks
         if (zdo != null)
         {
             zdo.SetOwner(ZDOMan.GetSessionID());
-            zdo.Set(ZDOVars.s_items, Pack("Stone", 3));
-            zdo.Set(BoatSlots.StoolHash(0), Pack("Wood", 7));
+            zdo.Set(ZDOVars.s_items, Pack("Stone", StoneCount));
+            zdo.Set(BoatSlots.StoolHash(0), Pack("Wood", WoodCount));
             zdo.Set(BoatSlots.ShownHash, BoatSlots.ShowsBoat);
             result = "filled";
         }
@@ -51,7 +57,7 @@ internal static class VanillaViewTestHooks
               string.Join("|", ZNet.instance.GetPeers().Select(p => p.m_playerName));
         if (uid != 0L)
         {
-            VanillaChestViews.Force(uid, view);
+            SeatViews.Force(uid, view);
         }
 
         ModLog.Verbose($"VanillaViewTestHooks.Force: returns {result}");
@@ -138,7 +144,7 @@ internal static class VanillaViewTestHooks
                 "view " + Describe(zdo.GetByteArray(ZDOVars.s_items)),
                 "boat " + Describe(zdo.GetByteArray(BoatSlots.SlotHash(0)))
             };
-            for (int s = 0; s < 3; s++)
+            for (int s = 0; s < Stools; s++)
             {
                 parts.Add($"stool{s} " + Describe(zdo.GetByteArray(BoatSlots.StoolHash(s))));
             }
@@ -184,7 +190,7 @@ internal static class VanillaViewTestHooks
             zdo.Set(ZDOVars.s_items, PackMany());
             zdo.Set(BoatSlots.StoolHash(0), PackMany("Wood", "Stone", "Resin"));
             zdo.Set(BoatSlots.StoolHash(1), PackMany("Flint", "Coal", "Feathers"));
-            zdo.Set(BoatSlots.StoolHash(2), PackMany("LeatherScraps", "DeerHide", "Coins"));
+            zdo.Set(BoatSlots.StoolHash(ThirdStool), PackMany("LeatherScraps", "DeerHide", "Coins"));
             zdo.Set(BoatSlots.ShownHash, BoatSlots.ShowsBoat);
             result = "nine stacks";
         }
@@ -198,7 +204,7 @@ internal static class VanillaViewTestHooks
         var inventory = new Inventory("s1", null, 8, 8);
         foreach (string prefab in prefabs)
         {
-            inventory.AddItem(ZNetScene.instance.GetPrefab(prefab), 5);
+            inventory.AddItem(ZNetScene.instance.GetPrefab(prefab), StackCount);
         }
 
         var package = new ZPackage();
@@ -211,7 +217,7 @@ internal static class VanillaViewTestHooks
     [TestHook("BoatStoolChests.s1.unforce")]
     private static string Unforce()
     {
-        VanillaChestViews.ClearForced();
+        SeatViews.ClearForced();
         ModLog.Verbose("VanillaViewTestHooks.Unforce: returns unforced");
         return "unforced";
     }

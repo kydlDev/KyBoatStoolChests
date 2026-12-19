@@ -18,6 +18,10 @@ namespace BoatStoolChests.Integrations.Valheim;
 /// </summary>
 internal static class BoatLedger
 {
+    // FNV-1a, 32 bit: a cheap fingerprint of a chest's bytes
+    private const int FnvOffset = unchecked((int)2166136261);
+    private const int FnvPrime = 16777619;
+
     private static readonly Dictionary<ZDOID, int> ShownHash = new();
 
     /// A new world (or relog): ship ids of the old session are meaningless (their hash needs the old session's user
@@ -135,20 +139,29 @@ internal static class BoatLedger
             var journal = JournalFile.Load().ToDictionary(c => c.Key);
             for (int s = 0; s < layout.Sizes.Count; s++)
             {
-                if (s != shown && journal.TryGetValue(ChestKey.Format(boatId, s), out JournalChest row))
+                JournalChest row = s != shown && journal.TryGetValue(ChestKey.Format(boatId, s), out JournalChest found)
+                    ? found
+                    : null;
+                List<ItemDrop.ItemData> saved = row != null ? Lost(ship, s, row) : new List<ItemDrop.ItemData>();
+                if (saved.Count > 0)
                 {
-                    List<ItemDrop.ItemData> hidden = BoatSlots.Read(ship.GetByteArray(BoatSlots.SlotHash(s)));
-                    List<ItemDrop.ItemData> saved = BoatSlots.Read(row.Items);
-                    if (RestoreRule.IsRestorable(Kinds(hidden), Kinds(saved)))
-                    {
-                        glitched.Add((s, saved));
-                    }
+                    glitched.Add((s, saved));
                 }
             }
         }
 
         ModLog.Verbose($"BoatLedger.Glitched: ship {ship.m_uid}, shown {shown}, returns {glitched.Count} slots");
         return glitched;
+    }
+
+    /// The journal's items of hidden chest s when the chest lost some of them (RestoreRule); empty when it did not.
+    private static List<ItemDrop.ItemData> Lost(ZDO ship, int s, JournalChest row)
+    {
+        List<ItemDrop.ItemData> hidden = BoatSlots.Read(ship.GetByteArray(BoatSlots.SlotHash(s)));
+        List<ItemDrop.ItemData> saved = BoatSlots.Read(row.Items);
+        bool lost = RestoreRule.IsRestorable(Kinds(hidden), Kinds(saved));
+        ModLog.Verbose($"BoatLedger.Lost: ship {ship.m_uid}, chest {s}, returns lost {lost}");
+        return lost ? saved : new List<ItemDrop.ItemData>();
     }
 
     private static Dictionary<string, int> Kinds(IEnumerable<ItemDrop.ItemData> items)
@@ -163,12 +176,12 @@ internal static class BoatLedger
     {
         unchecked
         {
-            int hash = (int)2166136261;
+            int hash = FnvOffset;
             if (bytes != null)
             {
                 foreach (byte b in bytes)
                 {
-                    hash = (hash ^ b) * 16777619;
+                    hash = (hash ^ b) * FnvPrime;
                 }
             }
 

@@ -19,7 +19,8 @@ internal static class LocalContainers
         byte[] items)
     {
         ZDO zdo = ZDOPool.Create();
-        zdo.m_uid = new ZDOID(ZDOMan.GetSessionID(), uint.MaxValue - ++_next);
+        _next++;
+        zdo.m_uid = new ZDOID(ZDOMan.GetSessionID(), uint.MaxValue - _next);
         zdo.SetPrefab("piece_chest_wood".GetStableHashCode());
         AccessTools.Property(typeof(ZDO), "Owner").SetValue(zdo, true);
         zdo.Set(ZDOVars.s_items, items ?? new byte[0]);

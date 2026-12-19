@@ -2,16 +2,20 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
-using UnityEngine;
 using Object = UnityEngine.Object;
+using UnityEngine;
 
 namespace BoatStoolChests.Integrations.Valheim;
 
 /// <summary>Holds a copy of the chest; whatever disappears from the copy is reported to the server.</summary>
 internal sealed class CraftProxy
 {
+    /// The rows of the item list a crafting mod gets are 8 cells wide.
+    private const int RowWidth = 8;
+
     private readonly Container _container;
     private readonly GameObject _host;
     private readonly ZDOID _ship;
@@ -85,7 +89,8 @@ internal sealed class CraftProxy
             _host.transform.position = ship.GetPosition() + Vector3.down;
         }
 
-        ModLog.Every($"CraftProxy.Follow.{_slot}", 30d, $"CraftProxy.Follow: slot {_slot}, ship {ship != null}");
+        ModLog.Every($"CraftProxy.Follow.{_slot}", LogEvery.Rare,
+            $"CraftProxy.Follow: slot {_slot}, ship {ship != null}");
     }
 
     internal void Remove()
@@ -116,7 +121,8 @@ internal sealed class CraftProxy
             {
                 ItemDrop.ItemData copy = sample.Clone();
                 copy.m_stack = stack.Amount;
-                copy.m_gridPos = new Vector2i(inventory.GetAllItems().Count % 8, inventory.GetAllItems().Count / 8);
+                int at = inventory.GetAllItems().Count;
+                copy.m_gridPos = new Vector2i(at % RowWidth, at / RowWidth);
                 inventory.GetAllItems().Add(copy);
             }
         }

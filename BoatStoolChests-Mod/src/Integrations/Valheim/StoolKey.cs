@@ -1,6 +1,7 @@
 // StoolKey.cs - the player's own key for the stool chests: is it held, was it pressed on a seat, and how it reads.
 
 using BoatStoolChests.Configuration;
+using BoatStoolChests.Core;
 using KydlCore.Common;
 
 namespace BoatStoolChests.Integrations.Valheim;
@@ -13,11 +14,14 @@ namespace BoatStoolChests.Integrations.Valheim;
 /// </summary>
 internal static class StoolKey
 {
+    /// The game's own key names for the gamepad (the game translates them).
+    private static readonly string GamepadKeys = "$KEY_AltPlace + $KEY_Use";
+
     /// The key went down this frame while the keys held with it were down.
     internal static bool Pressed()
     {
         bool pressed = ModSettings.StoolChestKey.Pressed();
-        ModLog.Every("StoolKey.Pressed", 5f, $"StoolKey.Pressed: returns {pressed}");
+        ModLog.Every("StoolKey.Pressed", LogEvery.Normal, $"StoolKey.Pressed: returns {pressed}");
         return pressed;
     }
 
@@ -25,9 +29,9 @@ internal static class StoolKey
     internal static string Label()
     {
         string label = ZInput.IsGamepadActive()
-            ? Localization.instance.Localize("$KEY_AltPlace + $KEY_Use")
+            ? Localization.instance.Localize(GamepadKeys)
             : ModSettings.StoolChestKey.Label();
-        ModLog.Every("StoolKey.Label", 5f, $"StoolKey.Label: returns {label}");
+        ModLog.Every("StoolKey.Label", LogEvery.Normal, $"StoolKey.Label: returns {label}");
         return label;
     }
 }

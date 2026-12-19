@@ -22,45 +22,52 @@ internal sealed class SeatWatcher : MonoBehaviour
 
     private void Update()
     {
-        if (Time.time >= _next && ZNet.instance != null && ZNet.instance.IsServer() && ZDOMan.instance != null)
+        bool server = ZNet.instance != null && ZNet.instance.IsServer();
+        if (server && Time.time >= _next && ZDOMan.instance != null)
         {
             _next = Time.time + Interval;
-            if (_world != ZDOMan.instance)
-            {
-                _world = ZDOMan.instance;
-                BoatLedger.ResetForWorld();
-                VanillaChestViews.ResetForWorld();
-            }
-
-            _seated = 0;
-            BoatLedger.Poll();
-            var connected = new List<long> { ZDOMan.GetSessionID() };
-            foreach (ZNetPeer peer in ZNet.instance.GetPeers())
-            {
-                connected.Add(peer.m_uid);
-                Look(peer.m_uid, ZDOMan.instance.GetZDO(peer.m_characterID));
-            }
-
-            StoolWindowServer.Tick(connected);
-            StoolResize.SpillIfDue(); // D-046: stacks beyond a smaller stool chest go into cargo crates
-
-            if (Player.m_localPlayer != null)
-            {
-                Look(ZDOMan.GetSessionID(), Player.m_localPlayer.GetComponent<ZNetView>()?.GetZDO());
-            }
+            Watch();
         }
 
-        if (ZNet.instance != null && ZNet.instance.IsServer())
-
+        if (server)
         {
             BoatVault.Tick();
         }
-
 
         if (ModLog.IsDue("SeatWatcher.Update", RuleLog.DetailSeconds))
         {
             ModLog.Every("SeatWatcher.Update", RuleLog.DetailSeconds, $"SeatWatcher.Update: {_seated} players seated");
         }
+    }
+
+    /// One round: a new world resets the memory, then every connected player's seat is looked at.
+    private void Watch()
+    {
+        if (_world != ZDOMan.instance)
+        {
+            _world = ZDOMan.instance;
+            BoatLedger.ResetForWorld();
+            VanillaChestViews.ResetForWorld();
+        }
+
+        _seated = 0;
+        BoatLedger.Poll();
+        var connected = new List<long> { ZDOMan.GetSessionID() };
+        foreach (ZNetPeer peer in ZNet.instance.GetPeers())
+        {
+            connected.Add(peer.m_uid);
+            Look(peer.m_uid, ZDOMan.instance.GetZDO(peer.m_characterID));
+        }
+
+        StoolWindowServer.Tick(connected);
+        StoolResize.SpillIfDue(); // D-046: stacks beyond a smaller stool chest go into cargo crates
+        if (Player.m_localPlayer != null)
+        {
+            Look(ZDOMan.GetSessionID(), Player.m_localPlayer.GetComponent<ZNetView>()?.GetZDO());
+        }
+
+        ModLog.Every("SeatWatcher.Watch", RuleLog.DetailSeconds,
+            $"SeatWatcher.Watch: {connected.Count} players connected, {_seated} seated");
     }
 
     private void Look(long peer, ZDO player)
@@ -70,11 +77,11 @@ internal sealed class SeatWatcher : MonoBehaviour
             : ZDOID.None;
         ZDO ship = shipId.IsNone() ? null : ZDOMan.instance.GetZDO(shipId);
         ShipLayout layout = ship != null ? VanillaChestViews.LayoutOf(ship) : null;
-        int view = VanillaChestViews.SeatView(player, ship, layout);
+        int view = SeatViews.SeatView(player, ship, layout);
         if (view != ViewChoice.NoView)
         {
             _seated++;
-            VanillaChestViews.RememberSeat(peer, shipId, view);
+            SeatViews.RememberSeat(peer, shipId, view);
         }
 
         if (ModLog.IsDue($"SeatWatcher.Look.{peer}", RuleLog.DetailSeconds))

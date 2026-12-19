@@ -12,7 +12,7 @@ public class SnapshotNamesTests
     [Test]
     public void Name_HoldsWorldAndSortableUtcStamp()
     {
-        string stamp = SnapshotNames.Stamp(new DateTime(2026, 12, 17, 9, 5, 7, 42, DateTimeKind.Utc));
+        string stamp = SnapshotNames.Stamp(new DateTimeOffset(2026, 12, 17, 9, 5, 7, 42, TimeSpan.Zero).UtcDateTime);
         Assert.That(SnapshotNames.FileName(-5, stamp), Is.EqualTo("journal--5-20261217-090507-042.csv"));
     }
 
@@ -26,6 +26,6 @@ public class SnapshotNamesTests
         };
         Assert.That(SnapshotNames.Expired(names, 7, 2), Is.EqualTo(new[] { "journal-7-20260101-000000-000.csv" }));
         Assert.That(SnapshotNames.Expired(names, 7, 5), Is.Empty);
-        Assert.That(SnapshotNames.Expired(names, 7, 0).Count(), Is.EqualTo(3));
+        Assert.That(SnapshotNames.Expired(names, 7, 0).Count, Is.EqualTo(3));
     }
 }

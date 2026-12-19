@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 
@@ -31,7 +32,7 @@ internal static partial class StoolWindowServer
         }
 
         PushToHolders(ship, layout, slot, LockBook.NoHolder);
-        ModLog.Every($"StoolWindowServer.Store.{ship.m_uid}.{slot}", 2d,
+        ModLog.Every($"StoolWindowServer.Store.{ship.m_uid}.{slot}", SaveLogEvery,
             $"StoolWindowServer.Store: ship {ship.m_uid}, chest {slot}, {BoatSlots.Read(items).Count} stacks, " +
             $"held {held}, waits {waits}");
     }
@@ -112,7 +113,7 @@ internal static partial class StoolWindowServer
         }
 
         int written = before - Pending.Count;
-        ModLog.Every($"StoolWindowServer.SettleWaiting.{shipId}", 2d,
+        ModLog.Every($"StoolWindowServer.SettleWaiting.{shipId}", SaveLogEvery,
             $"StoolWindowServer.SettleWaiting: ship {shipId}, {waiting.Count} waiting, returns {written} written");
         return written;
     }
@@ -144,7 +145,7 @@ internal static partial class StoolWindowServer
         }
 
         int written = before - Pending.Count;
-        ModLog.Every($"StoolWindowServer.SettleShip.{ship.m_uid}", 2d,
+        ModLog.Every($"StoolWindowServer.SettleShip.{ship.m_uid}", SaveLogEvery,
             $"StoolWindowServer.SettleShip: ship {ship.m_uid}, force {force}, returns {written} written");
         return written;
     }
@@ -159,7 +160,7 @@ internal static partial class StoolWindowServer
             written += ship != null ? SettleShip(ship, false) : 0;
         }
 
-        ModLog.Every("StoolWindowServer.SettleForWorldSave", 2d,
+        ModLog.Every("StoolWindowServer.SettleForWorldSave", SaveLogEvery,
             $"StoolWindowServer.SettleForWorldSave: returns {written} written, {Pending.Count} still waiting");
         return written;
     }

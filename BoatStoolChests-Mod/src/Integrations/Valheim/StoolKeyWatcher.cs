@@ -41,7 +41,7 @@ internal sealed class StoolKeyWatcher : MonoBehaviour
     internal static bool IsInReach(Chair chair, Humanoid human)
     {
         bool near = chair != null && human != null && InReach(chair, human);
-        ModLog.Every("StoolKeyWatcher.IsInReach", 5f, $"StoolKeyWatcher.IsInReach: returns {near}");
+        ModLog.Every("StoolKeyWatcher.IsInReach", LogEvery.Normal, $"StoolKeyWatcher.IsInReach: returns {near}");
         return near;
     }
 }

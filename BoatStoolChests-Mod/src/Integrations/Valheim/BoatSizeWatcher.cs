@@ -2,6 +2,7 @@
 
 // kydl:read-only-observer - only reads the boats' chests; it never drives a creature.
 
+using BoatStoolChests.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -28,7 +29,7 @@ internal sealed class BoatSizeWatcher : MonoBehaviour
             boats = Watch();
         }
 
-        ModLog.Every("BoatSizeWatcher.Update", 30f, $"BoatSizeWatcher.Update: due {due}, boats {boats}");
+        ModLog.Every("BoatSizeWatcher.Update", LogEvery.Rare, $"BoatSizeWatcher.Update: due {due}, boats {boats}");
     }
 
     /// Reads the layout of every loaded boat with stool chests; returns how many there are.
@@ -48,7 +49,7 @@ internal sealed class BoatSizeWatcher : MonoBehaviour
             }
         }
 
-        ModLog.Every("BoatSizeWatcher.Watch", 30f, $"BoatSizeWatcher.Watch: returns {found} boats");
+        ModLog.Every("BoatSizeWatcher.Watch", LogEvery.Rare, $"BoatSizeWatcher.Watch: returns {found} boats");
         return found;
     }
 }

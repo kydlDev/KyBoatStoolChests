@@ -1,9 +1,10 @@
 // StoolWindowClient.cs - client side of the stool windows (D-027 stages B and C): Shift+E on a stool or the mast.
 
-using System;
-using System.Collections;
 using System.Collections.Generic;
+using System.Collections;
 using System.Linq;
+using System;
+using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -75,6 +76,10 @@ internal static class StoolWindowClient
         {
             view = LockBook.MastView;
         }
+        else
+        {
+            // no seat of a boat with stool chests
+        }
 
         if (found)
         {
@@ -93,7 +98,7 @@ internal static class StoolWindowClient
         ZNetView boat = chair != null ? chair.GetComponentInParent<ZNetView>() : null;
         bool seat = VanillaChestViews.Active && boat != null && BoatIdentity.IsSupportedBoat(boat);
         mast = seat && chair.m_name != BoatIdentity.StoolName;
-        ModLog.Every("StoolWindowClient.IsBoatSeat", 5f, $"returns {seat}, mast {mast}");
+        ModLog.Every("StoolWindowClient.IsBoatSeat", LogEvery.Normal, $"returns {seat}, mast {mast}");
         return seat;
     }
 
@@ -289,8 +294,9 @@ internal static class StoolWindowClient
         return rows;
     }
 
-    private static void OnChanged(byte[] bytes)
+    private static void OnChanged(object sender, ChestBytesEventArgs changed)
     {
+        byte[] bytes = changed.Items;
         if (IsOpen && LocalChestWindow.Chest != null)
         {
             Inventory window = LocalChestWindow.Chest.GetInventory();
@@ -364,7 +370,7 @@ internal static class StoolWindowClient
         ModLog.Verbose($"StoolWindowClient.Replace: block {index}, {Updates} updates");
     }
 
-    private static void OnClosed()
+    private static void OnClosed(object sender, ChestBytesEventArgs closed)
     {
         if (IsOpen)
         {

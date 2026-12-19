@@ -50,7 +50,7 @@ internal static class SeatRules
 }
 
 /// <summary>A position on the ship (local to the ship root), without Unity types.</summary>
-public readonly struct Point
+public readonly record struct Point
 {
     public Point(float x, float y, float z)
     {
