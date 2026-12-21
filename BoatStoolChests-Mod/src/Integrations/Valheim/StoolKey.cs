@@ -9,27 +9,24 @@ namespace BoatStoolChests.Integrations.Valheim;
 /// <summary>
 ///     The key is KydlCore's <see cref="KyKey" /> ([Controls] Open Stool Chest Key, Shift+E by default): the shortcut's
 ///     own IsDown / IsPressed, only while the game takes input, and the game's own Use is held back while it is held
-///     (KyKey.BlockingVanillaUse), so the player does not also sit down. The game's own "alternative" key is not used
-///     for the keyboard: it may be bound to anything, so the hover text could name a key that does nothing.
+///     (KyKey.BlockingVanillaUse), so the player does not also sit down. The gamepad way is a <see cref="KyPadCombo" />
+///     ([Controls] Open Stool Chest Pad, hold LT + LB and press X by default).
 /// </summary>
 internal static class StoolKey
 {
-    /// The game's own key names for the gamepad (the game translates them).
-    private static readonly string GamepadKeys = "$KEY_AltPlace + $KEY_Use";
-
     /// The key went down this frame while the keys held with it were down.
     internal static bool Pressed()
     {
-        bool pressed = ModSettings.StoolChestKey.Pressed();
+        bool pressed = ModSettings.StoolChestKey.Pressed() || ModSettings.StoolChestPad.Down();
         ModLog.Every("StoolKey.Pressed", LogEvery.Normal, $"StoolKey.Pressed: returns {pressed}");
         return pressed;
     }
 
-    /// The key as the hover text shows it; a controller keeps the game's alternative interact.
+    /// The key as the hover text shows it; with a controller the gamepad combo's glyphs.
     internal static string Label()
     {
         string label = ZInput.IsGamepadActive()
-            ? Localization.instance.Localize(GamepadKeys)
+            ? ModSettings.StoolChestPad.Glyphs()
             : ModSettings.StoolChestKey.Label();
         ModLog.Every("StoolKey.Label", LogEvery.Normal, $"StoolKey.Label: returns {label}");
         return label;
