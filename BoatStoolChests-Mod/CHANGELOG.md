@@ -3,7 +3,7 @@
 ## 1.0.0
 - Unit tests: 152
 - Integration tests: 91
-- TestLab tests: 84
+- TestLab tests: 85
 - Visual tests: 1
 - On a dedicated server, items put into a stool chest could vanish a few seconds later: the game of the player whose boat it is sent back its older copy of the boat, and the server took it. The server's writes now always win, so the player's game takes the server's chests. Found from a test where 14 of 24 deposited stacks were lost; the server's journal still held all 24 (an admin gets them back with Restore on the F6 Chests page).
 - A stool chest is written into the boat once, when you close its window (until then the server keeps what you put in). If another player has the boat chest open at that moment, the write waits until they close it, so neither player's items can replace the other's; meanwhile the stool chest stays locked (opening it again shows your items). A world save, a breaking boat and a shrinking stool chest write the waiting items first. Crafting from stool chests follows the same rule and always uses what the chest holds now, also items still waiting.
