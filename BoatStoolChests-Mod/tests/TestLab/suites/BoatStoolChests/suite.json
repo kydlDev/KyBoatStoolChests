@@ -26,6 +26,7 @@
   "tests": [
     "startup-clean",
     "hub-page",
+    "config-text",
     "feature-toggle",
     "overflow-hidden-slots",
     "overflow-relog",

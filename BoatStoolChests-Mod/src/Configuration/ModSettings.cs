@@ -3,8 +3,8 @@
 using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
-using HarmonyLib;
 using BoatStoolChests.Core;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 

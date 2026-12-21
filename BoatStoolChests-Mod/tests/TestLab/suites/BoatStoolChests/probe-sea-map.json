@@ -4,7 +4,8 @@
   "timeout": 60,
   "steps": [
     { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "BoatStoolChests.sea.heights", "contains": "water", "label": "heights are in the log" }
+    { "do": "hook", "name": "BoatStoolChests.sea.heights", "contains": "water", "label": "heights are in the log" },
+    { "do": "console", "command": "killall" }
   ],
   "asserts": [
     { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
