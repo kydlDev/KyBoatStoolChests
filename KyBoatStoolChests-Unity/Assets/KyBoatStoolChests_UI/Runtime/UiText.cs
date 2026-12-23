@@ -29,8 +29,9 @@ internal static class UiText
         { "kyboatstoolchests_tab_settings", "Settings" },
         { "kyboatstoolchests_tab_chests", "Chests" },
         { "kyboatstoolchests_page_boat", "The boat you are on" },
-        { "kyboatstoolchests_page_noboat", "Stand or sit on a Karve, Longship or Ashlands longship to see its " +
-            "chests." },
+        {
+            "kyboatstoolchests_page_noboat", "Stand or sit on a Karve, Longship or Ashlands longship to see its chests."
+        },
         { "kyboatstoolchests_page_type", "Boat" },
         { "kyboatstoolchests_page_shown", "The boat chest shows" },
         { "kyboatstoolchests_page_slots", "slots used" },
@@ -43,11 +44,11 @@ internal static class UiText
         { "kyboatstoolchests_page_restore", "Restore lost items" },
         {
             "kyboatstoolchests_page_restore_note", "Gives back only items this boat lost without anyone using a " +
-                                                 "chest (a glitch). Items a player took out never come back."
+                                                   "chest (a glitch). Items a player took out never come back."
         },
         {
             "kyboatstoolchests_page_nothing", "Nothing to restore: every chest of this boat holds what it held when " +
-                                            "it was last used."
+                                              "it was last used."
         },
         { "kyboatstoolchests_page_admin_noboat", "Stand or sit on a boat to check whether it lost items." },
         { "kyboatstoolchests_page_last", "Server answer" }

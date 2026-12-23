@@ -9,6 +9,7 @@ namespace KyBoatStoolChests.Tests.Benchmarks;
 
 /// Coverage benchmark (skill microbenchmarking, use case 1): SlotPlan.Distribute runs on every boat chest view swap,
 /// mast overview and restore; the largest case is an Ashlands longship (boat chest + 17 stool chests, 8x4 each).
+// Runs: key press
 [MemoryDiagnoser]
 public class SlotPlanBenchmarks
 {
