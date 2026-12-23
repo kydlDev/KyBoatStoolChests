@@ -7,11 +7,11 @@ using BepInEx;
 using BepInEx.Configuration;
 using BoatStoolChests.Bootstrap;
 using BoatStoolChests.Configuration;
-using BoatStoolChests.Core;
 using BoatStoolChests.Integrations.Valheim;
 using BoatStoolChests.Ui;
 using HarmonyLib;
 using KydlCore.Common;
+using KydlCore.Integrations.Harmony;
 using UnityEngine;
 
 // the assembly carries the mod version (Sonar S3904); a test keeps ModVersion = manifest.json
@@ -31,7 +31,7 @@ namespace BoatStoolChests.Bootstrap;
 // optional: loaded first when present, so the stool chest crafting setting can be offered (D-033)
 [BepInDependency("Azumatt.AzuCraftyBoxes", BepInDependency.DependencyFlags.SoftDependency)]
 // Network compatibility (exact version on every player) comes from KydlCore's ServerSync, see ModSync.cs.
-public sealed class Plugin : BaseUnityPlugin, IDisposable
+public sealed class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
@@ -40,7 +40,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     internal const string ModVersion = "1.0.0";
     internal const string BundleName = "boatstoolchests";
 
-    private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
 
     internal static Plugin Instance { get; private set; }
@@ -66,39 +65,20 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         KyConfigText.Register(Config);
         // KydlCore ServerSync: the version check and (with KyNetwork.Share(ModSync.Sync, entry)) server-synced settings
         ModSync.Start();
-        _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En); // Ui. = BoatStoolChests.Ui (the Unity project's views and texts, linked into the mod)
 
         Bundle = KyBundles.Load(BundleName);
         // Harmony patches live in src/Integrations/Harmony; each one asks the FeatureRegistry whether its feature runs
-        new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly);
+        KyPatches.ApplyAll(new Harmony(ModGuid), "parts of the mod do not work");
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(); // features + the mod's KY hub page (F6), started per their Enable switches
-        Config.SettingChanged +=
-            OnSettingChanged; // a player's config change switches features at once (PROJECT_RULES 17)
-        ModLog.Verbose("Plugin: Awake finished (architecture " + Architecture.Tag +
-                       ", Harmony patches applied, installer " + (installed ? "ok" : "had failures") + ")");
-    }
-
-    private void Update()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Plugin.Update", RuleLog.StatusSeconds,
-                $"Plugin.Update: tick - installer={(_installer != null ? "installed" : "<none>")}, " +
-                $"configWatcher={(_cfgWatcher != null ? "watching" : "<none>")}");
-        }
-
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Tick();
-        }
+        Config.SettingChanged += OnSettingChanged;
+        ModLog.Verbose("Plugin: Awake finished, installer " + (installed ? "ok" : "had failures"));
     }
 
     private void OnDestroy()
     {
-        bool hadInstaller = _installer != null, hadWatcher = _cfgWatcher != null;
         Config.SettingChanged -= OnSettingChanged;
         if (_installer != null)
         {
@@ -106,34 +86,13 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
             _installer = null;
         }
 
-        Dispose();
-        ModLog.Verbose(
-            $"Plugin: destroyed - config listener removed, installer " +
-            $"{(hadInstaller ? "uninstalled" : "was never installed")}, config watcher " +
-            $"{(hadWatcher ? "disposed" : "was never created")}");
-    }
-
-    /// <summary>Stops the config file watcher (called from OnDestroy; safe to call twice).</summary>
-    public void Dispose()
-    {
-        bool hadWatcher = _cfgWatcher != null;
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
-        }
-
-        ModLog.Verbose("Plugin.Dispose: config watcher " + (hadWatcher ? "disposed" : "was already gone"));
+        ModLog.Verbose($"Plugin: destroyed, installer gone={_installer == null}");
     }
 
     private void OnSettingChanged(object sender, SettingChangedEventArgs e)
     {
         ModLog.Verbose("Plugin: config [" + e.ChangedSetting.Definition.Section + "] " +
-                       e.ChangedSetting.Definition.Key + " changed - refreshing the features");
+                       e.ChangedSetting.Definition.Key + " changed");
         StoolResize.OnSettingChanged(e.ChangedSetting);
-        if (_installer != null)
-        {
-            _installer.Refresh();
-        }
     }
 }
