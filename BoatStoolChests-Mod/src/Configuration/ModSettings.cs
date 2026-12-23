@@ -20,9 +20,6 @@ namespace BoatStoolChests.Configuration;
 /// </summary>
 internal static class ModSettings
 {
-    // Old(...) takes its arguments as (section, key) pairs.
-    private const int SectionKeyPair = 2;
-
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
 
     // [General]
