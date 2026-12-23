@@ -1,0 +1,125 @@
+{
+  "steps": [
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.s1.unforce",
+      "expect": "unforced"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.ctrl.removeCrates",
+      "contains": "removed"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.sea.reset",
+      "expect": "reset"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyBoatStoolChests.sea.seek",
+        "expect": "at sea"
+      },
+      "timeout": 200,
+      "label": "go to deep water, spot by spot"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyBoatStoolChests.sea.zoneReady",
+        "expect": "zone ready"
+      },
+      "timeout": 90,
+      "label": "the area at sea is loaded"
+    },
+    {
+      "do": "spawn",
+      "prefab": "{{prefab}}",
+      "dz": 8,
+      "owner": "me",
+      "as": "ship"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.sea.lower",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "lowered",
+      "label": "upright on the water right after the spawn"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "KyBoatStoolChests.sea.afloat",
+        "args": {
+          "ship": "ship"
+        },
+        "contains": "afloat y"
+      },
+      "timeout": 40,
+      "label": "the hull floats upright and settled"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.s1.fill",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "filled"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.ctrl.destroyShip",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "destroyed"
+    },
+    {
+      "do": "wait",
+      "seconds": 6
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.vault.crates",
+      "contains": "crates 1",
+      "label": "one crate"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.vault.landed",
+      "contains": "landed",
+      "label": "the crate is on the water surface"
+    },
+    {
+      "do": "pressKey",
+      "key": "PageUp",
+      "label": "GameProbe picture of the floating crate"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.ctrl.removeCrates",
+      "expect": "removed 1"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ]
+}

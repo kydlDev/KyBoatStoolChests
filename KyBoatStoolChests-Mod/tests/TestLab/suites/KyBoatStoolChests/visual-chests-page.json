@@ -1,0 +1,166 @@
+{
+  "name": "visual-chests-page",
+  "description": "Visual approval (rule 52): the F6 Chests page while the player stands on a filled Karve, as host (admin buttons shown)",
+  "timeout": 60,
+  "steps": [
+    { "do": "hook", "name": "KyBoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
+    {
+      "do": "use",
+      "block": "boatFilledLand"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.seat.sit",
+      "args": {
+        "ship": "ship",
+        "index": 1
+      },
+      "contains": "attached True"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubOpen",
+      "args": {
+        "mod": "com.kydldev.KyBoatStoolChests",
+        "tab": "chests"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "The boat you are on",
+      "label": "shown: kyboatstoolchests_page_boat"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Boat",
+      "label": "shown: kyboatstoolchests_page_type"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Karve",
+      "label": "shown: =Karve"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "The boat chest shows",
+      "label": "shown: kyboatstoolchests_page_shown"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Boat chest",
+      "label": "shown: kyboatstoolchests_page_boatchest"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Stool 1",
+      "label": "shown: =Stool 1"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Stool 2",
+      "label": "shown: =Stool 2"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Stool 3",
+      "label": "shown: =Stool 3"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "1 / 4 slots used, 3 items",
+      "label": "shown: =1 / 4 slots used, 3 items"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "1 / 10 slots used, 7 items",
+      "label": "shown: =1 / 10 slots used, 7 items"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "0 / 10 slots used, 0 items",
+      "label": "shown: =0 / 10 slots used, 0 items"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Admin",
+      "label": "shown: kyboatstoolchests_page_admin"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Nothing to restore: every chest of this boat holds what it held when it was last used.",
+      "label": "shown: kyboatstoolchests_page_nothing"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "notContains": "Stand or sit on a Karve, Longship or Ashlands longship to see its chests.",
+      "label": "not shown: kyboatstoolchests_page_noboat"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "notContains": "Stand or sit on a boat to check whether it lost items.",
+      "label": "not shown: kyboatstoolchests_page_admin_noboat"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "notContains": "Restore lost items",
+      "label": "not shown: kyboatstoolchests_page_restore"
+    },
+    {
+      "do": "pressKey",
+      "key": "PageUp",
+      "label": "GameProbe screenshot (PageUp) into _testruns"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubClose"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.seat.stand",
+      "expect": "standing, attached False"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "KyBoatStoolChests"
+    }
+  ]
+}

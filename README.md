@@ -1,4 +1,4 @@
-# BoatStoolChests
+# KyBoatStoolChests
 
 Adds an inventory chest to every stool on the vanilla boats (Karve, Longship, Ashlands longship). In development.
 
@@ -10,7 +10,7 @@ Adds an inventory chest to every stool on the vanilla boats (Karve, Longship, As
 - Build pieces of this mod are in the hammer's **KY-Items** category.
 
 ## Configuration
-`BepInEx/config/com.kydldev.BoatStoolChests.cfg` (or the in-game config manager):
+`BepInEx/config/com.kydldev.KyBoatStoolChests.cfg` (or the in-game config manager):
 
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|

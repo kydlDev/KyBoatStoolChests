@@ -1,0 +1,33 @@
+{
+  "about": "What the code says each F6 page shows, per state. Entries are UiText keys or =literal text. f6-text-check.ps1 compares the no-boat state with the F6 picture texts (f6-shots manifest) and writes the on-boat state as uiVisible checks into visual-chests-page.json. Every Loc.T key of a page's code must be listed in a state or in notChecked.",
+  "pages": [
+    {
+      "tab": "chests",
+      "code": "src/Presentation/Hub/ViewModels/ChestsPage.cs",
+      "states": {
+        "noBoat": {
+          "shown": [ "kyboatstoolchests_tab_chests", "kyboatstoolchests_page_boat", "kyboatstoolchests_page_noboat", "kyboatstoolchests_page_admin",
+                     "kyboatstoolchests_page_admin_noboat" ],
+          "hidden": [ "kyboatstoolchests_page_type", "kyboatstoolchests_page_shown", "kyboatstoolchests_page_restore", "kyboatstoolchests_page_nothing",
+                      "kyboatstoolchests_page_last" ]
+        },
+        "onBoat": {
+          "shown": [ "kyboatstoolchests_page_boat", "kyboatstoolchests_page_type", "=Karve", "kyboatstoolchests_page_shown", "kyboatstoolchests_page_boatchest",
+                     "=Stool 1", "=Stool 2", "=Stool 3", "=1 / 4 slots used, 3 items", "=1 / 10 slots used, 7 items", "=0 / 10 slots used, 0 items",
+                     "kyboatstoolchests_page_admin", "kyboatstoolchests_page_nothing" ],
+          "hidden": [ "kyboatstoolchests_page_noboat", "kyboatstoolchests_page_admin_noboat", "kyboatstoolchests_page_restore" ]
+        }
+      },
+      "notChecked": {
+        "kyboatstoolchests_page_restore": "on-boat shown only while a hidden chest lost items: admin-restore checks the server side; the button text is checked when a glitched boat is photographed",
+        "kyboatstoolchests_page_restore_note": "with the restore button",
+        "kyboatstoolchests_page_mast": "only while the boat chest shows the mast overview",
+        "kyboatstoolchests_page_last": "only after a server answer in this session",
+        "kyboatstoolchests_page_stool": "part of the =Stool n rows",
+        "kyboatstoolchests_page_slots": "part of the =n / m slots used rows",
+        "kyboatstoolchests_page_items": "part of the =n / m slots used rows",
+        "kyboatstoolchests_page_admin_only": "players who are not admins (the lab player is the host)"
+      }
+    }
+  ]
+}

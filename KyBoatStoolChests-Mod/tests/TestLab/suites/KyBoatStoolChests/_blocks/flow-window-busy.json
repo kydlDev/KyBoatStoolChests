@@ -1,0 +1,102 @@
+{
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.window.reset",
+                      "expect":  "reset"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "boatFilledLand",
+                      "args":  {
+                                   "prefab":  "{{prefab}}"
+                               }
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.window.srvShow",
+                      "args":  {
+                                   "ship":  "ship",
+                                   "view":  1
+                               },
+                      "contains":  "swapped True, shown 1",
+                      "label":  "the boat chest shows stool 0"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.window.srvUse",
+                      "args":  {
+                                   "ship":  "ship",
+                                   "inUse":  1
+                               },
+                      "expect":  "in use 1",
+                      "label":  "another player has the boat chest open"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.window.interact",
+                      "args":  {
+                                   "index":  0,
+                                   "ship":  "ship",
+                                   "kind":  "stool"
+                               },
+                      "contains":  "attached False"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  }, { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture" }, { "do": "wait", "seconds": 1 },
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.window.state",
+                      "contains":  "refusal \u0027Another player has the boat chest open.\u0027",
+                      "label":  "the chest a vanilla player uses is refused"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.window.state",
+                      "contains":  "open False"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.window.srvUse",
+                      "args":  {
+                                   "ship":  "ship",
+                                   "inUse":  0
+                               },
+                      "expect":  "in use 0"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.window.interact",
+                      "args":  {
+                                   "index":  0,
+                                   "ship":  "ship",
+                                   "kind":  "stool"
+                               },
+                      "contains":  "attached False"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  }, { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture" }, { "do": "wait", "seconds": 1 },
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.window.state",
+                      "contains":  "refusal \u0027-\u0027, block0 Wood 7",
+                      "label":  "after the vanilla window closed the chest opens"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "KyBoatStoolChests.local.close",
+                      "expect":  "closed"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  2
+                  },
+                  {
+                      "do":  "cleanArena"
+                  }
+              ]
+}
