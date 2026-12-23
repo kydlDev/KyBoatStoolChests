@@ -25,3 +25,6 @@
 - With a mod that crafts from chests: an option (off by default) to use the stool chests too.
 - Boat chests another mod enlarged are followed; stool chests have at most 8 columns.
 - Players without the mod can join a server that has it.
+
+### Changed
+- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
