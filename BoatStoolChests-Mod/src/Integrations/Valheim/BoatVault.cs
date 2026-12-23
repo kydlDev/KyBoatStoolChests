@@ -162,13 +162,10 @@ internal static class BoatVault
             ModLog.State("ship destroyed", "afloat", "gone", $"{hidden.Count} hidden chests into {crates} crates");
         }
 
-        if (layout != null || ModLog.IsDue("BoatVault.OnDestroyed", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn() && (layout != null || ModLog.IsDue("BoatVault.OnDestroyed", RuleLog.DetailSeconds)))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BoatVault.OnDestroyed", RuleLog.DetailSeconds,
-                    $"BoatVault.OnDestroyed: ZDO {zdo.m_uid}, ship {layout != null}, {crates} crates");
-            }
+            ModLog.Every("BoatVault.OnDestroyed", RuleLog.DetailSeconds,
+                $"BoatVault.OnDestroyed: ZDO {zdo.m_uid}, ship {layout != null}, {crates} crates");
         }
     }
 }

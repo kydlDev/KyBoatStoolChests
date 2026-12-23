@@ -179,7 +179,7 @@ internal static class StoolWindowClient
         else
         {
             LastRefusal = reason;
-            Say(reason);
+            CenterNotice.Show(reason);
         }
 
         ModLog.Verbose(
@@ -212,7 +212,7 @@ internal static class StoolWindowClient
 
             if (skipped > 0)
             {
-                Say($"{skipped} chest{(skipped == 1 ? " is" : "s are")} in use by other players.");
+                CenterNotice.Show($"{skipped} chest{(skipped == 1 ? " is" : "s are")} in use by other players.");
             }
         }
 
@@ -385,15 +385,5 @@ internal static class StoolWindowClient
         }
 
         ModLog.Verbose($"StoolWindowClient.OnClosed: window closed, returns {Slots.Count} slots forgotten");
-    }
-
-    private static void Say(string text)
-    {
-        if (Player.m_localPlayer != null)
-        {
-            Player.m_localPlayer.Message(MessageHud.MessageType.Center, text);
-        }
-
-        ModLog.Verbose($"StoolWindowClient.Say: {text}");
     }
 }

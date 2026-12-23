@@ -1,6 +1,5 @@
 // VanillaChestViews.cs - server side of idea S1: the boat chest shows the chest of the stool the opener sits on.
 
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using BoatStoolChests.Core;
@@ -19,7 +18,6 @@ namespace BoatStoolChests.Integrations.Valheim;
 /// </summary>
 internal static class VanillaChestViews
 {
-    private const float GrantDelay = 1.2f;
     private static readonly int RequestOpenHash = "RPC_RequestOpen".GetStableHashCode();
     private static readonly Dictionary<int, ShipLayout> Layouts = new();
     private static long _handledMsg;
@@ -95,7 +93,7 @@ internal static class VanillaChestViews
             {
                 ship.SetOwner(sender);
                 ZDOMan.instance.ForceSendZDO(sender, ship.m_uid);
-                ZNet.instance.StartCoroutine(GrantLater(sender, ship.m_uid));
+                ZNet.instance.StartCoroutine(OpenGrant.After(sender, ship.m_uid));
                 granted = true;
             }
             else
@@ -117,21 +115,6 @@ internal static class VanillaChestViews
             ModLog.Every("VanillaChestViews.OnServer", LogEvery.Rare, $"VanillaChestViews.OnServer: returns {server}");
         }
         return server;
-    }
-
-    /// Grants the opening after every client loaded the swapped items (containers reload once a second); a player who
-    /// opened the old items could save them back over the new view.
-    private static IEnumerator GrantLater(long sender, ZDOID ship)
-    {
-        yield return new WaitForSeconds(GrantDelay);
-        ZDO zdo = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(ship) : null;
-        bool free = zdo != null && zdo.GetInt(ZDOVars.s_inUse) != 1;
-        if (free)
-        {
-            ZRoutedRpc.instance.InvokeRoutedRPC(sender, ship, "RPC_OpenResponse", true);
-        }
-
-        ModLog.Verbose($"VanillaChestViews.GrantLater: sender {sender}, ship {ship}, granted {free}");
     }
 
     /// True when the wanted view would show a hidden chest that lost items (the mast overview shows them all): opening

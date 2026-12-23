@@ -97,4 +97,13 @@ public class SlotPlanTests
     {
         Assert.That(ViewChoice.Pick(ViewChoice.NoView, ViewChoice.NoView, 0f), Is.EqualTo(0));
     }
+
+    [TestCase(0f, 3)]
+    [TestCase(ViewChoice.RememberSeconds, 3)]
+    [TestCase(-0.01f, 0)]
+    [TestCase(ViewChoice.RememberSeconds + 0.01f, 0)]
+    public void Choice_ASeatIsRememberedFromStandingUpToTheLimit(float age, int expected)
+    {
+        Assert.That(ViewChoice.Pick(ViewChoice.NoView, 3, age), Is.EqualTo(expected));
+    }
 }

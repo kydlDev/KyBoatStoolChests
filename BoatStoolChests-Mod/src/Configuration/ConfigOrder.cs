@@ -32,16 +32,14 @@ internal static class ConfigOrder
             ModLog.Verbose($"ConfigOrder.First(description={RuleLog.Shown(description)})");
         }
 
+        var firstOrder = new ConfigDescription(description, null,
+            new ConfigurationManagerAttributes { Order = FirstOrder });
+        if (RuleLog.IsOn())
         {
-            var firstOrder = new ConfigDescription(description, null,
-                new ConfigurationManagerAttributes { Order = FirstOrder });
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ConfigOrder.First: returns {RuleLog.Shown(firstOrder)} (line 25)");
-            }
-
-            return firstOrder;
+            ModLog.Verbose($"ConfigOrder.First: returns {RuleLog.Shown(firstOrder)} (line 25)");
         }
+
+        return firstOrder;
     }
 
     internal static ConfigDescription Last(string description)
@@ -51,15 +49,13 @@ internal static class ConfigOrder
             ModLog.Verbose($"ConfigOrder.Last(description={RuleLog.Shown(description)})");
         }
 
+        var lastOrder = new ConfigDescription(description, null,
+            new ConfigurationManagerAttributes { Order = LastOrder });
+        if (RuleLog.IsOn())
         {
-            var lastOrder = new ConfigDescription(description, null,
-                new ConfigurationManagerAttributes { Order = LastOrder });
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ConfigOrder.Last: returns {RuleLog.Shown(lastOrder)} (line 31)");
-            }
-
-            return lastOrder;
+            ModLog.Verbose($"ConfigOrder.Last: returns {RuleLog.Shown(lastOrder)} (line 31)");
         }
+
+        return lastOrder;
     }
 }

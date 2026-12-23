@@ -61,4 +61,12 @@ public class SizeOverflowTests
     {
         Assert.That(ChestSize.Height(boat, vanilla, follow), Is.EqualTo(expected));
     }
+
+    [Test]
+    public void Beyond_TheCellsFollowTheNewWidth()
+    {
+        // the stack after the ten cells of a 5x2 chest is the first one of the third row
+        RepackPlace first = SizeOverflow.Beyond(Stacks(12), 5, 2)[0];
+        Assert.That(new[] { first.X, first.Y }, Is.EqualTo(new[] { 0, 2 }));
+    }
 }
