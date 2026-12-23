@@ -42,6 +42,7 @@ internal static class CraftChestServer
             ModLog.Every($"CraftChestServer.CraftersOf.{ship}.{slot}", 1d,
                 $"CraftChestServer.CraftersOf: ship {ship}, chest {slot}, returns {crafters.Count} players");
         }
+
         return crafters;
     }
 
@@ -70,6 +71,7 @@ internal static class CraftChestServer
             ModLog.Every($"CraftChestServer.Offer.{peer}", RuleLog.DetailSeconds,
                 $"CraftChestServer.Offer: peer {peer}, ship {shipId}, returns {offer.Count} chests");
         }
+
         return offer;
     }
 

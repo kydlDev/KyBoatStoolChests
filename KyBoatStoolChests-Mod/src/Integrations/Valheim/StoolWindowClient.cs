@@ -102,6 +102,7 @@ internal static class StoolWindowClient
         {
             ModLog.Every("StoolWindowClient.IsBoatSeat", LogEvery.Normal, $"returns {seat}, mast {mast}");
         }
+
         return seat;
     }
 

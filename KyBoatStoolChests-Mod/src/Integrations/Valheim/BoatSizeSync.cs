@@ -58,6 +58,7 @@ internal static class BoatSizeSync
             ModLog.Every($"BoatSizeSync.Apply.{prefabHash}", LogEvery.Normal,
                 $"BoatSizeSync.Apply: prefab {prefabHash}, read {read}, returns {size}");
         }
+
         return size;
     }
 
@@ -93,6 +94,7 @@ internal static class BoatSizeSync
             ModLog.Every($"BoatSizeSync.Report.{prefabHash}", LogEvery.Normal,
                 $"BoatSizeSync.Report: prefab {prefabHash}, size {seen}, fresh {fresh}, returns {sent}");
         }
+
         return sent;
     }
 

@@ -130,7 +130,7 @@ public class SuiteRulesTests
         foreach (string f in TestFiles())
         {
             foreach (Match m in Regex.Matches(File.ReadAllText(f), @"""name""\s*:\s*""(?<n>KyBoatStoolChests\.[^""]+" +
-                @")"""))
+                                                                   @")"""))
             {
                 Assert.That(declared, Does.Contain(m.Groups["n"].Value), Path.GetFileName(f) + " calls a hook that " +
                                                                          "does not exist");

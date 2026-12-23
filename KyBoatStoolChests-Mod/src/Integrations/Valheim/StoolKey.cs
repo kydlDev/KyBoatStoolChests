@@ -22,6 +22,7 @@ internal static class StoolKey
         {
             ModLog.Every("StoolKey.Pressed", LogEvery.Normal, $"StoolKey.Pressed: returns {pressed}");
         }
+
         return pressed;
     }
 
@@ -35,6 +36,7 @@ internal static class StoolKey
         {
             ModLog.Every("StoolKey.Label", LogEvery.Normal, $"StoolKey.Label: returns {label}");
         }
+
         return label;
     }
 }

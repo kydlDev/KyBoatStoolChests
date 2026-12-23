@@ -98,6 +98,7 @@ internal static partial class StoolWindowServer
                 $"StoolWindowServer.Settle: ship {shipId}, {slots.Count} chests, force {force}, boat chest free " +
                 $"{safe}, returns {free.Count} free, {Pending.Count} saves still waiting");
         }
+
         return free;
     }
 
@@ -122,6 +123,7 @@ internal static partial class StoolWindowServer
             ModLog.Every($"StoolWindowServer.SettleWaiting.{shipId}", SaveLogEvery,
                 $"StoolWindowServer.SettleWaiting: ship {shipId}, {waiting.Count} waiting, returns {written} written");
         }
+
         return written;
     }
 
@@ -157,6 +159,7 @@ internal static partial class StoolWindowServer
             ModLog.Every($"StoolWindowServer.SettleShip.{ship.m_uid}", SaveLogEvery,
                 $"StoolWindowServer.SettleShip: ship {ship.m_uid}, force {force}, returns {written} written");
         }
+
         return written;
     }
 
@@ -175,6 +178,7 @@ internal static partial class StoolWindowServer
             ModLog.Every("StoolWindowServer.SettleForWorldSave", SaveLogEvery,
                 $"StoolWindowServer.SettleForWorldSave: returns {written} written, {Pending.Count} still waiting");
         }
+
         return written;
     }
 }

@@ -1,6 +1,5 @@
 // ModSync.cs - the network compatibility level and the server's say over the settings (KyNetwork).
 
-using BepInEx.Configuration;
 using KyBoatStoolChests.Bootstrap;
 using KydlCore.Common;
 using KydlCore.ServerSync;

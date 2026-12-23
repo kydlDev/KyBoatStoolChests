@@ -43,6 +43,7 @@ internal static partial class StoolWindowServer
             ModLog.Every($"StoolWindowServer.Reserve.{ship}", 1d,
                 $"StoolWindowServer.Reserve: ship {ship}, chests {chests} taken from crafting, returns {told} told");
         }
+
         return told;
     }
 
@@ -97,6 +98,7 @@ internal static partial class StoolWindowServer
             ModLog.Every($"StoolWindowServer.StillAwaited.{shipId}", 1d,
                 $"StoolWindowServer.StillAwaited: ship {shipId}, {slots.Count} chests, returns {waiting}");
         }
+
         return waiting;
     }
 
@@ -114,7 +116,7 @@ internal static partial class StoolWindowServer
         {
             ModLog.Every($"StoolWindowServer.EndGrace.{shipId}", 1d,
                 $"StoolWindowServer.EndGrace: ship {shipId}, waited {waited:0.000} s, {unanswered} players did not " +
-                    $"answer");
+                $"answer");
         }
     }
 

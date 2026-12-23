@@ -25,6 +25,7 @@ internal sealed class StoolKeyWatcher : MonoBehaviour
             ModLog.Every("StoolKeyWatcher.Update", RuleLog.StatusSeconds,
                 $"StoolKeyWatcher.Update: watching for the stool chest key, player {player != null}");
         }
+
         if (!pressed)
         {
             if (RuleLog.IsOn())
@@ -32,6 +33,7 @@ internal sealed class StoolKeyWatcher : MonoBehaviour
                 ModLog.Every("StoolKeyWatcher.Update.idle", RuleLog.StatusSeconds,
                     $"StoolKeyWatcher.Update: returns, pressed {pressed}");
             }
+
             return;
         }
 
@@ -51,6 +53,7 @@ internal sealed class StoolKeyWatcher : MonoBehaviour
         {
             ModLog.Every("StoolKeyWatcher.IsInReach", LogEvery.Normal, $"StoolKeyWatcher.IsInReach: returns {near}");
         }
+
         return near;
     }
 }

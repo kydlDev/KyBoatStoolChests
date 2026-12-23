@@ -194,6 +194,7 @@ internal static class BoatLedger
             {
                 ModLog.Every("BoatLedger.Hash", RuleLog.DetailSeconds, $"BoatLedger.Hash: returns {hash}");
             }
+
             return hash;
         }
     }

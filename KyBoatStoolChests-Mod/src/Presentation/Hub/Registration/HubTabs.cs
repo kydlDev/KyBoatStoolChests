@@ -1,6 +1,5 @@
 // HubTabs.cs - what this mod declares to the KydlCore KY hub (F6).
 
-using BepInEx.Configuration;
 using KyBoatStoolChests.Bootstrap;
 using KyBoatStoolChests.Presentation.Hub.ViewModels;
 using KydlCore.Common;

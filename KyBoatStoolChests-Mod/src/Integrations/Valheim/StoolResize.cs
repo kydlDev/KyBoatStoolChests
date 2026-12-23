@@ -43,6 +43,7 @@ internal static class StoolResize
                 ModLog.Every("StoolResize.Follows", LogEvery.Slow,
                     $"StoolResize.Follows: held {held}, returns {follows}");
             }
+
             return follows;
         }
     }
@@ -230,6 +231,7 @@ internal static class StoolResize
             ModLog.Every("StoolResize.SpillIfDue", LogEvery.Slow,
                 $"StoolResize.SpillIfDue: due {_spillDue}, returns {crates}");
         }
+
         return crates;
     }
 }

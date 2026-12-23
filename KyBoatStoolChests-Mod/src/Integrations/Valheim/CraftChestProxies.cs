@@ -94,6 +94,7 @@ internal sealed class CraftChestProxies : MonoBehaviour
             ModLog.Every("CraftChestProxies.Gone", LogEvery.Often,
                 $"CraftChestProxies.Gone: ship {ship}, chests {chests}, returns {removed} removed");
         }
+
         return removed;
     }
 

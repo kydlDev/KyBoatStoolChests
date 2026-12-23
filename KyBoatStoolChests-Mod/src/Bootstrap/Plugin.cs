@@ -1,6 +1,5 @@
 // Plugin.cs - the BepInEx entry point of KyBoatStoolChests (log, config, texts, features, Harmony).
 
-using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;

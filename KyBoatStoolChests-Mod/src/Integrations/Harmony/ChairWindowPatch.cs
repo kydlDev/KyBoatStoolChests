@@ -34,6 +34,7 @@ internal static class ChairInteractPatch
             ModLog.Every("ChairInteractPatch.Prefix", LogEvery.Often,
                 $"ChairInteractPatch.Prefix: alt {alt}, hold {hold}, returns run={run}");
         }
+
         return run;
     }
 }
@@ -78,6 +79,7 @@ internal static class ChairHoverPatch
             ModLog.Every("ChairHoverPatch.StoolNumber", LogEvery.Normal,
                 $"ChairHoverPatch.StoolNumber: returns {number}");
         }
+
         return number;
     }
 }

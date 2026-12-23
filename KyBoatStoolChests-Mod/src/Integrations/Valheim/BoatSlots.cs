@@ -175,6 +175,7 @@ internal static class BoatSlots
                 $"BoatSlots.Outrun: ship {ship.m_uid}, {what}, owner {ship.GetOwner()}, revision {before} to " +
                 $"{ship.DataRevision}");
         }
+
         return ship.DataRevision;
     }
 

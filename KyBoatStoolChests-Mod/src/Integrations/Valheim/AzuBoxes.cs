@@ -29,6 +29,7 @@ internal static class AzuBoxes
             {
                 ModLog.Every("AzuBoxes.Present", LogEvery.Rare, $"AzuBoxes.Present: returns {present}");
             }
+
             return present;
         }
     }

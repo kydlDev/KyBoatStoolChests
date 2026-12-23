@@ -114,6 +114,7 @@ internal static class VanillaChestViews
         {
             ModLog.Every("VanillaChestViews.OnServer", LogEvery.Rare, $"VanillaChestViews.OnServer: returns {server}");
         }
+
         return server;
     }
 
@@ -226,6 +227,7 @@ internal static class VanillaChestViews
                 $"VanillaChestViews.FollowLive: prefab {prefabHash}, seen {seen}, returns " +
                 $"{layout.Sizes[0].Width}x{layout.Sizes[0].Height}");
         }
+
         return layout;
     }
 }
@@ -260,6 +262,7 @@ internal sealed class ShipLayout
         {
             ModLog.Every("ShipLayout.Holds", LogEvery.Rare, $"ShipLayout.Holds: slot {slot}, returns {holds}");
         }
+
         return holds;
     }
 
@@ -271,6 +274,7 @@ internal sealed class ShipLayout
         {
             ModLog.Every("ShipLayout.IsView", LogEvery.Rare, $"ShipLayout.IsView: view {view}, returns {known}");
         }
+
         return known;
     }
 

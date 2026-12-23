@@ -292,6 +292,7 @@ internal static partial class StoolWindowServer
             ModLog.Every($"StoolWindowServer.HasOverview.{shipId}", RuleLog.DetailSeconds,
                 $"StoolWindowServer.HasOverview: ship {shipId}, returns {open}");
         }
+
         return open;
     }
 

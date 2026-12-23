@@ -54,6 +54,7 @@ internal sealed class WindowOpening
         {
             ModLog.Every("WindowOpening.Describe", 1f, $"returns {text}");
         }
+
         return text;
     }
 }

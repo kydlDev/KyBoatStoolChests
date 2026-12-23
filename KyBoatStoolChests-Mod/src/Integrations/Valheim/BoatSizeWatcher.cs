@@ -56,6 +56,7 @@ internal sealed class BoatSizeWatcher : MonoBehaviour
         {
             ModLog.Every("BoatSizeWatcher.Watch", LogEvery.Rare, $"BoatSizeWatcher.Watch: returns {found} boats");
         }
+
         return found;
     }
 }

@@ -62,6 +62,7 @@ internal static class BoatAdmin
             ModLog.Every("BoatAdmin.SendCheck", LogEvery.Normal,
                 $"BoatAdmin.SendCheck: returns {sent}, restorable {Restorable}");
         }
+
         return sent;
     }
 
@@ -82,6 +83,7 @@ internal static class BoatAdmin
             ModLog.Every($"BoatAdmin.SendForLocalShip.{rpc}", LogEvery.Normal,
                 $"BoatAdmin.SendForLocalShip: {rpc}, returns {sent}");
         }
+
         return sent;
     }
 
