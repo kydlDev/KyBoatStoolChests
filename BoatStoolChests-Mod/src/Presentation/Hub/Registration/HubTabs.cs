@@ -18,25 +18,10 @@ namespace BoatStoolChests.Presentation.Hub.Registration;
 /// </summary>
 internal static class HubTabs
 {
-    internal const string SettingsId = "settings", ChestsId = "chests";
+    internal const string ChestsId = "chests";
 
     // the Chests page comes first
     private const int ChestsOrder = 10;
-
-    // the settings tab goes last
-    private const int SettingsOrder = 100;
-
-    /// Once from ModInstaller.Install: the mod's title and its settings tab. Expected outcome: the settings tab is
-    /// registered.
-    internal static bool RegisterModPage(ConfigFile config)
-    {
-        KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-        KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("boatstoolchests_tab_settings"),
-            () => KyHub.ConfigEntries(config),
-            SettingsOrder);
-        ModLog.Verbose("HubTabs: title + settings tab " + (settings != null ? "registered" : "FAILED"));
-        return settings != null;
-    }
 
     /// The Chests page (stool chests feature Start): the boat you are on and the admin buttons, rebuilt every 2 s.
     internal static bool AddChestsTab()
@@ -55,14 +40,6 @@ internal static class HubTabs
         return removed;
     }
 
-
-    /// Mod unload: every tab of this mod is removed. Expected outcome: the settings tab is gone.
-    internal static bool UnregisterModPage()
-    {
-        bool removed = RemoveTab(SettingsId);
-        ModLog.Verbose($"HubTabs.UnregisterModPage: returns {removed} - tab={SettingsId}");
-        return removed;
-    }
 
     private static bool RemoveTab(string id)
     {
