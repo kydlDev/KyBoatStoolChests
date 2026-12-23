@@ -1,6 +1,5 @@
 // StoolWindowServer.Saves.cs - window saves (D-043): written once, when nobody has the boat chest open.
 
-using BoatStoolChests.Core;
 using System.Collections.Generic;
 using System.Linq;
 using BoatStoolChests.Features.StoolChests.Domain;

@@ -1,7 +1,6 @@
 // StoolChestsFeature.cs - the stool chests feature: its gate; the chests themselves are added in later steps.
 
 using BoatStoolChests.Configuration;
-using BoatStoolChests.Core;
 using BoatStoolChests.Integrations.Valheim;
 using BoatStoolChests.Presentation.Hub.Registration;
 using KydlCore.Common;

@@ -1,7 +1,6 @@
 // ChestSize.cs - pure rule of a stool chest's size: the boat chest's size, but at least 5x2; never grown for items.
 
 using System;
-using BoatStoolChests.Core;
 
 namespace BoatStoolChests.Features.StoolChests.Domain;
 

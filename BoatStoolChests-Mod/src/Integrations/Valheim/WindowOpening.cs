@@ -1,6 +1,5 @@
 // WindowOpening.cs - the server's answer to a stool window's open request, and one chest of it.
 
-using BoatStoolChests.Core;
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;

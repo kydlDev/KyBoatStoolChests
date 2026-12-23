@@ -1,7 +1,6 @@
 // BoatChestOpenPatch.cs - Harmony prefixes on the server's RPC routing: boat chest open requests go to
 // VanillaChestViews.
 
-using BoatStoolChests.Core;
 using BoatStoolChests.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;

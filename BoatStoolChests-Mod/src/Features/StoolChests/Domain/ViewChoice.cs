@@ -1,6 +1,5 @@
 // ViewChoice.cs - pure rule: which chest view a player gets when opening the boat chest (seat now or seat just left).
 
-using BoatStoolChests.Core;
 
 namespace BoatStoolChests.Features.StoolChests.Domain;
 

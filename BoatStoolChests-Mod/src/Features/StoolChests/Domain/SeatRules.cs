@@ -1,7 +1,6 @@
 // SeatRules.cs - pure rule: which seat of a boat a seated player is on, from the player's position on the ship.
 
 using System.Collections.Generic;
-using BoatStoolChests.Core;
 
 namespace BoatStoolChests.Features.StoolChests.Domain;
 

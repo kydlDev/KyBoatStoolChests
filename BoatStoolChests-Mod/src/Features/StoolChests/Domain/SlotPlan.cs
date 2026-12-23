@@ -1,7 +1,6 @@
 // SlotPlan.cs - pure rule: spreads stacks over a row of chests (boat chest first, then the stools in order).
 
 using System.Collections.Generic;
-using BoatStoolChests.Core;
 
 namespace BoatStoolChests.Features.StoolChests.Domain;
 

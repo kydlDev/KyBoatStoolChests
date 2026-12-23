@@ -1,6 +1,5 @@
 // StoolWindowServer.Craft.cs - chests leave every player's crafting before a window shows them (D-044, D-045).
 
-using BoatStoolChests.Core;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;

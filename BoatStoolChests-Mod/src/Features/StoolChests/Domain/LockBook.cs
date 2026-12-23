@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using BoatStoolChests.Core;
 
 namespace BoatStoolChests.Features.StoolChests.Domain;
 

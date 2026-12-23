@@ -1,7 +1,6 @@
 // DebugLogFixture.cs - runs every unit test with the pure code's debug log switched on.
 
 using System;
-using BoatStoolChests.Core;
 
 namespace BoatStoolChests.Tests.Unit;
 

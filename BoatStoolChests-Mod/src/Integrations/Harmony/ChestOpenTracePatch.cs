@@ -1,7 +1,6 @@
 // ChestOpenTracePatch.cs - debug-only trace of who opens the game's chest window and what a chest answers.
 
 using System;
-using BoatStoolChests.Core;
 using BoatStoolChests.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;

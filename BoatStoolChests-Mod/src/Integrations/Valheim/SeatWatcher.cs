@@ -1,7 +1,6 @@
 // SeatWatcher.cs - server MonoBehaviour: remembers which boat seat every player sits on (D-023).
 
 using System.Collections.Generic;
-using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 using UnityEngine;
