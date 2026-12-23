@@ -65,7 +65,7 @@ internal static class ModSettings
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
         bool on = On && (ownEnable == null || ownEnable.Value);
-        if (ModLog.IsDue("ModSettings.FeatureOn", RuleLog.DetailSeconds))
+        if (ModLog.IsDue("ModSettings.FeatureOn", RuleLog.DetailSeconds) && RuleLog.IsOn())
         {
             ModLog.Every("ModSettings.FeatureOn", RuleLog.DetailSeconds,
                 $"ModSettings.FeatureOn: returns {on} - enableMod={On}, " +
@@ -151,9 +151,8 @@ internal static class ModSettings
         StoolSizeFollows = ModSync.Share(c.Bind("General", "Stool Chest Size Follows Boat Chest", true,
             "On: a stool chest is as big as the chest of its boat, up to 8 columns, so a mod that enlarges boat " +
             "chests enlarges the stool chests too. Off: the stool chests stay at the smallest size for the boat " +
-            "(Karve 5x2, Longship 6x3, Ashlands longship 8x4). Switching it off asks first when a chest holds " +
-            "more than the smaller size has room for: those items go into cargo crates that float where the boat " +
-            "is."));
+            "(Karve 5x2, Longship 6x3, Ashlands longship 8x4). Switching it off asks first when a chest holds more " +
+            "than the smaller size has room for: those items go into cargo crates that float where the boat is."));
         StoolChestKey = KyKey.Bind(c, "Controls", "Open Stool Chest Key",
             new KeyboardShortcut(KeyCode.E, KeyCode.LeftShift),
             "Look at a stool or the mast of a boat and press this to open its chest").BlockingVanillaUse();

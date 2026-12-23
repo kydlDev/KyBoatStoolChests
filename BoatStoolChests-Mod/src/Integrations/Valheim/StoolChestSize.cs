@@ -31,8 +31,8 @@ internal static class StoolChestSize
         }
 
         ModLog.Verbose($"StoolChestSize.ReadBoatChest: ship={(ship != null ? ship.name : "<none>")}, fields " +
-                       $"{boatChest?.m_width}x{boatChest?.m_height}, inventory {inventory?.GetWidth()}x" +
-                       $"{inventory?.GetHeight()}, returns {size}");
+                       $"{boatChest?.m_width}x{boatChest?.m_height}, inventory " +
+                       $"{inventory?.GetWidth()}x{inventory?.GetHeight()}, returns {size}");
         return size;
     }
 

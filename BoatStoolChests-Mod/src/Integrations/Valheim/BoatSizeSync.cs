@@ -53,8 +53,11 @@ internal static class BoatSizeSync
             size = new Vector2i(known.Width, known.Height);
         }
 
-        ModLog.Every($"BoatSizeSync.Apply.{prefabHash}", LogEvery.Normal,
-            $"BoatSizeSync.Apply: prefab {prefabHash}, read {read}, returns {size}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"BoatSizeSync.Apply.{prefabHash}", LogEvery.Normal,
+                $"BoatSizeSync.Apply: prefab {prefabHash}, read {read}, returns {size}");
+        }
         return size;
     }
 
@@ -85,8 +88,11 @@ internal static class BoatSizeSync
             }
         }
 
-        ModLog.Every($"BoatSizeSync.Report.{prefabHash}", LogEvery.Normal,
-            $"BoatSizeSync.Report: prefab {prefabHash}, size {seen}, fresh {fresh}, returns {sent}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"BoatSizeSync.Report.{prefabHash}", LogEvery.Normal,
+                $"BoatSizeSync.Report: prefab {prefabHash}, size {seen}, fresh {fresh}, returns {sent}");
+        }
         return sent;
     }
 

@@ -21,7 +21,7 @@ internal static class BoatChestOpenHandlePatch
     private static bool Prefix(ZRoutedRpc.RoutedRPCData data)
     {
         bool run = !VanillaChestViews.Intercept(data);
-        if (ModLog.IsDue("BoatChestOpenHandlePatch.Prefix", RuleLog.DetailSeconds))
+        if (ModLog.IsDue("BoatChestOpenHandlePatch.Prefix", RuleLog.DetailSeconds) && RuleLog.IsOn())
         {
             ModLog.Every("BoatChestOpenHandlePatch.Prefix", RuleLog.DetailSeconds,
                 $"BoatChestOpenHandlePatch.Prefix: method {data.m_methodHash}, returns run={run}");
@@ -39,7 +39,7 @@ internal static class BoatChestOpenRoutePatch
     private static bool Prefix(ZRoutedRpc.RoutedRPCData rpcData)
     {
         bool run = !VanillaChestViews.Intercept(rpcData);
-        if (ModLog.IsDue("BoatChestOpenRoutePatch.Prefix", RuleLog.DetailSeconds))
+        if (ModLog.IsDue("BoatChestOpenRoutePatch.Prefix", RuleLog.DetailSeconds) && RuleLog.IsOn())
         {
             ModLog.Every("BoatChestOpenRoutePatch.Prefix", RuleLog.DetailSeconds,
                 $"BoatChestOpenRoutePatch.Prefix: method {rpcData.m_methodHash}, returns run={run}");

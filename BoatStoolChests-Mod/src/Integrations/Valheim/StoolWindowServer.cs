@@ -206,9 +206,12 @@ internal static partial class StoolWindowServer
                 // D-043: kept until the window closes, then written once
                 Pending[(ship.m_uid, slot)] = items;
                 saved = true;
-                ModLog.Every($"StoolWindowServer.Save.{shipId}.{slot}", SaveLogEvery,
-                    $"StoolWindowServer.Save: ship {shipId}, chest {slot}, {BoatSlots.Read(items).Count} stacks " +
-                    "kept until the window closes");
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every($"StoolWindowServer.Save.{shipId}.{slot}", SaveLogEvery,
+                        $"StoolWindowServer.Save: ship {shipId}, chest {slot}, {BoatSlots.Read(items).Count} stacks " +
+                        $"kept until the window closes");
+                }
             }
             else
             {
@@ -250,9 +253,12 @@ internal static partial class StoolWindowServer
             BoatSlots.Outrun(ship, $"chest {slot} saved");
         }
 
-        ModLog.Every($"StoolWindowServer.Write.{ship.m_uid}.{slot}", SaveLogEvery,
-            $"StoolWindowServer.Write: ship {ship.m_uid}, chest {slot}, shown {shown}, " +
-            $"{BoatSlots.Read(items).Count} stacks, revision {ship.DataRevision}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"StoolWindowServer.Write.{ship.m_uid}.{slot}", SaveLogEvery,
+                $"StoolWindowServer.Write: ship {ship.m_uid}, chest {slot}, shown {shown}, " +
+                $"{BoatSlots.Read(items).Count} stacks, revision {ship.DataRevision}");
+        }
 
         if (slot == shown)
         {
@@ -282,8 +288,11 @@ internal static partial class StoolWindowServer
     internal static bool HasOverview(ZDOID shipId)
     {
         bool open = Viewers.Values.Any(v => v.Ship == shipId && v.View == LockBook.MastView);
-        ModLog.Every($"StoolWindowServer.HasOverview.{shipId}", RuleLog.DetailSeconds,
-            $"StoolWindowServer.HasOverview: ship {shipId}, returns {open}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"StoolWindowServer.HasOverview.{shipId}", RuleLog.DetailSeconds,
+                $"StoolWindowServer.HasOverview: ship {shipId}, returns {open}");
+        }
         return open;
     }
 
@@ -324,8 +333,11 @@ internal static partial class StoolWindowServer
                 SettleWaiting(ship);
             }
 
-            ModLog.Every("StoolWindowServer.Tick", RuleLog.DetailSeconds,
-                $"StoolWindowServer.Tick: {Viewers.Count} windows open");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StoolWindowServer.Tick", RuleLog.DetailSeconds,
+                    $"StoolWindowServer.Tick: {Viewers.Count} windows open");
+            }
         }
     }
 
@@ -346,8 +358,11 @@ internal static partial class StoolWindowServer
             }
         }
 
-        ModLog.Every("StoolWindowServer.ShownChanged", RuleLog.DetailSeconds,
-            $"StoolWindowServer.ShownChanged: ship {ship.m_uid}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StoolWindowServer.ShownChanged", RuleLog.DetailSeconds,
+                $"StoolWindowServer.ShownChanged: ship {ship.m_uid}");
+        }
     }
 
     /// The saved items, laid out again when some sit beyond the chest's width or rows (the boat chest and the stools

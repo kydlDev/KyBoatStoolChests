@@ -33,8 +33,8 @@ internal static class WindowServerTestHooks
                 long holder = StoolWindowServer.Locks.HolderOf(zdo.m_uid.ToString(), s);
                 return $"slot{s} {(holder == LockBook.NoHolder ? "-" : holder.ToString())}";
             });
-            result = $"windows {StoolWindowServer.OpenWindows}, {string.Join(", ", held.Take(ShownSlots))}, " +
-                     $"held {held.Count(h => !h.EndsWith(" -"))}";
+            result = $"windows {StoolWindowServer.OpenWindows}, {string.Join(", ", held.Take(ShownSlots))}, held " +
+                     $"{held.Count(h => !h.EndsWith(" -"))}";
         }
 
         ModLog.Verbose($"WindowTestHooks.Locks: returns {result}");

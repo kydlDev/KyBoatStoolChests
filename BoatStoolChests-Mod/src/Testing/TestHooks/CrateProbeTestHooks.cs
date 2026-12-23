@@ -37,8 +37,8 @@ internal static class CrateProbeTestHooks
 
             _localStart = ship.transform.InverseTransformPoint(_crate.transform.position);
             ZNetView view = _crate.GetComponent<ZNetView>();
-            result = $"attached, parent {_crate.transform.parent == ship.transform}, " +
-                     $"kinematic {body != null && body.isKinematic}, view {view != null && view.GetZDO() != null}";
+            result = $"attached, parent {_crate.transform.parent == ship.transform}, kinematic " +
+                     $"{body != null && body.isKinematic}, view {view != null && view.GetZDO() != null}";
         }
 
         ModLog.Verbose($"CrateProbeTestHooks.Attach: returns {result}");

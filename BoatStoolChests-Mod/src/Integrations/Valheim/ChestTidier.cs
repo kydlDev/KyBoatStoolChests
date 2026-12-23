@@ -47,7 +47,11 @@ internal static class ChestTidier
             // the chest stays open, or was not open: nothing to tidy yet
         }
 
-        ModLog.Every("ChestTidier.Watch", LogEvery.Normal, $"ChestTidier.Watch: {OpenShips.Count} boat chests open");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestTidier.Watch", LogEvery.Normal,
+                $"ChestTidier.Watch: {OpenShips.Count} boat chests open");
+        }
     }
 
     /// Tidies one chest of the ship; true when its cells were rewritten (the item total stays the same).

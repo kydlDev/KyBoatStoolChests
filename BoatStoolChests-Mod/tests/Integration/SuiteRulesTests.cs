@@ -29,8 +29,7 @@ public class SuiteRulesTests
 
     private static IEnumerable<string> TestFiles()
     {
-        return Directory.GetFiles(SuiteDir, "*.jso" +
-                                            "n").Where(f => Path.GetFileName(f) != "suite.json");
+        return Directory.GetFiles(SuiteDir, "*.json").Where(f => Path.GetFileName(f) != "suite.json");
     }
 
     [Test]
@@ -87,8 +86,8 @@ public class SuiteRulesTests
         var fixedOnes = ((ArrayList)Suite()["configOverrides"]).Cast<Dictionary<string, object>>()
             .Where(o => (string)o["guid"] == "com.kydldev.BoatStoolChests").Select(o => (string)o["sectio" +
                 "n"] + "/" + (string)o["key"]).ToList();
-        Assert.That(bound.Except(fixedOnes), Is.Empty, "the suite sets every player setting (the " +
-                                                       "user's manual config must not change a result)");
+        Assert.That(bound.Except(fixedOnes), Is.Empty, "the suite sets every player setting (the user's manual " +
+                                                       "config must not change a result)");
     }
 
     [Test]
@@ -98,14 +97,13 @@ public class SuiteRulesTests
         {
             Dictionary<string, object> test = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(f));
             List<object> steps = test.ContainsKey("steps")
-                ? ((ArrayList)test["step" +
-                                   "s"]).Cast<object>().ToList()
+                ? ((ArrayList)test["steps"]).Cast<object>().ToList()
                 : new List<object>();
             Dictionary<string, object> first = steps.Count > 0 ? steps[0] as Dictionary<string, object> : null;
             Assert.That(first != null && Equals(first["do"], "hook") && Equals(first["name"], "BoatStoolChests.aren" +
                     "a"), Is.True,
-                Path.GetFileName(f) + ": the first step must be the BoatStoolChests.arena hook (" +
-                "every test starts on the arena spot, away from the lab start)");
+                Path.GetFileName(f) + ": the first step must be the BoatStoolChests.arena hook (every test starts on " +
+                "the arena spot, away from the lab start)");
         }
     }
 

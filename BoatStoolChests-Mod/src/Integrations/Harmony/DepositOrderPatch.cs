@@ -30,7 +30,7 @@ internal static class DepositOrderPatch
             topFirst = order == DepositOrder.FromTop;
         }
 
-        if (ours)
+        if (ours && RuleLog.IsOn())
         {
             ModLog.Every("DepositOrderPatch.Prefix", LogEvery.Often,
                 $"DepositOrderPatch.Prefix: {order}, topFirst {topFirst}");

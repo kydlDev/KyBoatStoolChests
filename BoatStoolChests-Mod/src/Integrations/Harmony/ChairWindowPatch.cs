@@ -29,8 +29,11 @@ internal static class ChairInteractPatch
             run = false;
         }
 
-        ModLog.Every("ChairInteractPatch.Prefix", LogEvery.Often,
-            $"ChairInteractPatch.Prefix: alt {alt}, hold {hold}, returns run={run}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChairInteractPatch.Prefix", LogEvery.Often,
+                $"ChairInteractPatch.Prefix: alt {alt}, hold {hold}, returns run={run}");
+        }
         return run;
     }
 }
@@ -53,8 +56,11 @@ internal static class ChairHoverPatch
             __result += $"\n[<color=yellow><b>{StoolKey.Label()}</b></color>] {what}";
         }
 
-        ModLog.Every("ChairHoverPatch.Postfix", LogEvery.Normal,
-            $"ChairHoverPatch.Postfix: returns {__result.Length} characters");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChairHoverPatch.Postfix", LogEvery.Normal,
+                $"ChairHoverPatch.Postfix: returns {__result.Length} characters");
+        }
     }
 
     /// The number of the stool on its boat (1, 2, 3 ...), the same number as its chest slot.
@@ -67,7 +73,11 @@ internal static class ChairHoverPatch
             Numbers[id] = number;
         }
 
-        ModLog.Every("ChairHoverPatch.StoolNumber", LogEvery.Normal, $"ChairHoverPatch.StoolNumber: returns {number}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChairHoverPatch.StoolNumber", LogEvery.Normal,
+                $"ChairHoverPatch.StoolNumber: returns {number}");
+        }
         return number;
     }
 }

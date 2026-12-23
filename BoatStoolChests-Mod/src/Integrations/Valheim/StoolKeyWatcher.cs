@@ -20,12 +20,18 @@ internal sealed class StoolKeyWatcher : MonoBehaviour
     {
         Player player = Player.m_localPlayer;
         bool pressed = player != null && StoolKey.Pressed();
-        ModLog.Every("StoolKeyWatcher.Update", RuleLog.StatusSeconds,
-            $"StoolKeyWatcher.Update: watching for the stool chest key, player {player != null}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StoolKeyWatcher.Update", RuleLog.StatusSeconds,
+                $"StoolKeyWatcher.Update: watching for the stool chest key, player {player != null}");
+        }
         if (!pressed)
         {
-            ModLog.Every("StoolKeyWatcher.Update.idle", RuleLog.StatusSeconds,
-                $"StoolKeyWatcher.Update: returns, pressed {pressed}");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StoolKeyWatcher.Update.idle", RuleLog.StatusSeconds,
+                    $"StoolKeyWatcher.Update: returns, pressed {pressed}");
+            }
             return;
         }
 
@@ -41,7 +47,10 @@ internal sealed class StoolKeyWatcher : MonoBehaviour
     internal static bool IsInReach(Chair chair, Humanoid human)
     {
         bool near = chair != null && human != null && InReach(chair, human);
-        ModLog.Every("StoolKeyWatcher.IsInReach", LogEvery.Normal, $"StoolKeyWatcher.IsInReach: returns {near}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StoolKeyWatcher.IsInReach", LogEvery.Normal, $"StoolKeyWatcher.IsInReach: returns {near}");
+        }
         return near;
     }
 }

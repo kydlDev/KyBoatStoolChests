@@ -29,7 +29,10 @@ internal sealed class BoatSizeWatcher : MonoBehaviour
             boats = Watch();
         }
 
-        ModLog.Every("BoatSizeWatcher.Update", LogEvery.Rare, $"BoatSizeWatcher.Update: due {due}, boats {boats}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BoatSizeWatcher.Update", LogEvery.Rare, $"BoatSizeWatcher.Update: due {due}, boats {boats}");
+        }
     }
 
     /// Reads the layout of every loaded boat with stool chests; returns how many there are.
@@ -49,7 +52,10 @@ internal sealed class BoatSizeWatcher : MonoBehaviour
             }
         }
 
-        ModLog.Every("BoatSizeWatcher.Watch", LogEvery.Rare, $"BoatSizeWatcher.Watch: returns {found} boats");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BoatSizeWatcher.Watch", LogEvery.Rare, $"BoatSizeWatcher.Watch: returns {found} boats");
+        }
         return found;
     }
 }

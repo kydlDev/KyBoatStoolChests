@@ -1,5 +1,6 @@
 // WindowOpening.cs - the server's answer to a stool window's open request, and one chest of it.
 
+using BoatStoolChests.Core;
 using System.Collections.Generic;
 using System.Linq;
 using KydlCore.Common;
@@ -16,7 +17,10 @@ internal sealed class WindowOpening
         View = view;
         Sections = sections;
         Skipped = skipped;
-        ModLog.Every("WindowOpening.ctor", 1f, $"ok {ok}, view {view}, returns {sections.Count} sections");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WindowOpening.ctor", 1f, $"ok {ok}, view {view}, returns {sections.Count} sections");
+        }
     }
 
     internal bool Ok { get; }
@@ -47,7 +51,10 @@ internal sealed class WindowOpening
         string text = Ok
             ? $"shown view {View}, {Sections.Count} sections (slots {slots}), {Skipped} skipped"
             : $"refused: {Reason}";
-        ModLog.Every("WindowOpening.Describe", 1f, $"returns {text}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WindowOpening.Describe", 1f, $"returns {text}");
+        }
         return text;
     }
 }
@@ -61,7 +68,10 @@ internal readonly record struct WindowSection
         Width = width;
         Height = height;
         Items = items;
-        ModLog.Every("WindowSection.ctor", 1f, $"slot {slot}, returns {width}x{height}, {items.Length} bytes");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WindowSection.ctor", 1f, $"slot {slot}, returns {width}x{height}, {items.Length} bytes");
+        }
     }
 
     internal int Slot { get; }

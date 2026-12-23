@@ -74,8 +74,8 @@ internal static class StoolSpill
             (i < size.Cells ? kept : overflow).Add(copy);
         }
 
-        ModLog.Verbose($"StoolSpill.Split: {items.Count} stacks, {size.Width}x{size.Height}, " +
-                       $"returns {kept.Count} kept, {overflow.Count} over");
+        ModLog.Verbose($"StoolSpill.Split: {items.Count} stacks, {size.Width}x{size.Height}, returns {kept.Count} " +
+                       $"kept, {overflow.Count} over");
         return (kept, overflow);
     }
 

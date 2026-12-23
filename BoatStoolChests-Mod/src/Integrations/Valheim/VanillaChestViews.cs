@@ -87,8 +87,8 @@ internal static class VanillaChestViews
             else if (Blocked(ship, view))
             {
                 ZRoutedRpc.instance.InvokeRoutedRPC(sender, ship.m_uid, "RPC_OpenResponse", false);
-                ModLog.Warn($"VanillaChestViews.TryOpen: ship {ship.m_uid} has a hidden chest that lost items, " +
-                            "that view stays closed until an admin restores it (F6)");
+                ModLog.Warn($"VanillaChestViews.TryOpen: ship {ship.m_uid} has a hidden chest that lost items, that " +
+                            $"view stays closed until an admin restores it (F6)");
                 granted = true;
             }
             else if (view != shown && Swap(ship, layout, shown, view))
@@ -112,7 +112,10 @@ internal static class VanillaChestViews
     private static bool OnServer()
     {
         bool server = ZNet.instance != null && ZNet.instance.IsServer();
-        ModLog.Every("VanillaChestViews.OnServer", LogEvery.Rare, $"VanillaChestViews.OnServer: returns {server}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("VanillaChestViews.OnServer", LogEvery.Rare, $"VanillaChestViews.OnServer: returns {server}");
+        }
         return server;
     }
 
@@ -234,9 +237,12 @@ internal static class VanillaChestViews
             StoolResize.SpillSoon($"the boat chest is {size.x}x{size.y} now"); // D-046, server only
         }
 
-        ModLog.Every($"VanillaChestViews.FollowLive.{prefabHash}", LogEvery.Rare,
-            $"VanillaChestViews.FollowLive: prefab {prefabHash}, seen {seen}, returns {layout.Sizes[0].Width}x" +
-            $"{layout.Sizes[0].Height}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"VanillaChestViews.FollowLive.{prefabHash}", LogEvery.Rare,
+                $"VanillaChestViews.FollowLive: prefab {prefabHash}, seen {seen}, returns " +
+                $"{layout.Sizes[0].Width}x{layout.Sizes[0].Height}");
+        }
         return layout;
     }
 }
@@ -267,7 +273,10 @@ internal sealed class ShipLayout
     internal static bool Holds(ShipLayout layout, int slot)
     {
         bool holds = layout != null && slot >= 0 && slot < layout.Sizes.Count;
-        ModLog.Every("ShipLayout.Holds", LogEvery.Rare, $"ShipLayout.Holds: slot {slot}, returns {holds}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ShipLayout.Holds", LogEvery.Rare, $"ShipLayout.Holds: slot {slot}, returns {holds}");
+        }
         return holds;
     }
 
@@ -275,7 +284,10 @@ internal sealed class ShipLayout
     internal static bool IsView(ShipLayout layout, int view)
     {
         bool known = view == LockBook.MastView || (view >= 1 && view < layout.Sizes.Count);
-        ModLog.Every("ShipLayout.IsView", LogEvery.Rare, $"ShipLayout.IsView: view {view}, returns {known}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ShipLayout.IsView", LogEvery.Rare, $"ShipLayout.IsView: view {view}, returns {known}");
+        }
         return known;
     }
 

@@ -169,9 +169,12 @@ internal static class BoatSlots
     {
         uint before = ship.DataRevision;
         ship.DataRevision = RevisionRule.Ahead(before);
-        ModLog.Every($"BoatSlots.Outrun.{ship.m_uid}", LogEvery.Often,
-            $"BoatSlots.Outrun: ship {ship.m_uid}, {what}, owner {ship.GetOwner()}, revision {before} to " +
-            $"{ship.DataRevision}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"BoatSlots.Outrun.{ship.m_uid}", LogEvery.Often,
+                $"BoatSlots.Outrun: ship {ship.m_uid}, {what}, owner {ship.GetOwner()}, revision {before} to " +
+                $"{ship.DataRevision}");
+        }
         return ship.DataRevision;
     }
 

@@ -98,7 +98,10 @@ internal static class StoolWindowClient
         ZNetView boat = chair != null ? chair.GetComponentInParent<ZNetView>() : null;
         bool seat = VanillaChestViews.Active && boat != null && BoatIdentity.IsSupportedBoat(boat);
         mast = seat && chair.m_name != BoatIdentity.StoolName;
-        ModLog.Every("StoolWindowClient.IsBoatSeat", LogEvery.Normal, $"returns {seat}, mast {mast}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StoolWindowClient.IsBoatSeat", LogEvery.Normal, $"returns {seat}, mast {mast}");
+        }
         return seat;
     }
 

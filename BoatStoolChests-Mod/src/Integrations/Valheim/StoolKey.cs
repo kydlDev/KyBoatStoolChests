@@ -18,7 +18,10 @@ internal static class StoolKey
     internal static bool Pressed()
     {
         bool pressed = ModSettings.StoolChestKey.Pressed() || ModSettings.StoolChestPad.Down();
-        ModLog.Every("StoolKey.Pressed", LogEvery.Normal, $"StoolKey.Pressed: returns {pressed}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StoolKey.Pressed", LogEvery.Normal, $"StoolKey.Pressed: returns {pressed}");
+        }
         return pressed;
     }
 
@@ -28,7 +31,10 @@ internal static class StoolKey
         string label = ZInput.IsGamepadActive()
             ? ModSettings.StoolChestPad.Glyphs()
             : ModSettings.StoolChestKey.Label();
-        ModLog.Every("StoolKey.Label", LogEvery.Normal, $"StoolKey.Label: returns {label}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StoolKey.Label", LogEvery.Normal, $"StoolKey.Label: returns {label}");
+        }
         return label;
     }
 }

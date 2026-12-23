@@ -66,8 +66,8 @@ internal static class KeyTestHooks
         string list = string.Join("; ", hits.Take(6).Select(Describe));
         string layer = LayerMask.LayerToName(chair.gameObject.layer);
         ModLog.Info(
-            $"KeyTestHooks.LogRay: camera {cam.position}, forward {cam.forward}, eye {player.m_eye.position}, " +
-            $"seat {chair.name} at {chair.transform.position} layer {layer}, {hits.Length} hits: {list}");
+            $"KeyTestHooks.LogRay: camera {cam.position}, forward {cam.forward}, eye {player.m_eye.position}, seat " +
+            $"{chair.name} at {chair.transform.position} layer {layer}, {hits.Length} hits: {list}");
         return hits.Length > 0;
     }
 

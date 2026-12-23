@@ -26,8 +26,11 @@ internal static class ForcedHoverPatch
         if (forced)
         {
             hover = Forced;
-            ModLog.Every("ForcedHoverPatch.Postfix", LogEvery.Normal,
-                $"ForcedHoverPatch.Postfix: hover is {Forced.name}");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ForcedHoverPatch.Postfix", LogEvery.Normal,
+                    $"ForcedHoverPatch.Postfix: hover is {Forced.name}");
+            }
         }
     }
 }

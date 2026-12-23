@@ -57,8 +57,11 @@ internal static class BoatAdmin
             Restorable = -1;
         }
 
-        ModLog.Every("BoatAdmin.SendCheck", LogEvery.Normal,
-            $"BoatAdmin.SendCheck: returns {sent}, restorable {Restorable}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BoatAdmin.SendCheck", LogEvery.Normal,
+                $"BoatAdmin.SendCheck: returns {sent}, restorable {Restorable}");
+        }
         return sent;
     }
 
@@ -74,8 +77,11 @@ internal static class BoatAdmin
             sent = KyRpc.ToServer(rpc, package);
         }
 
-        ModLog.Every($"BoatAdmin.SendForLocalShip.{rpc}", LogEvery.Normal,
-            $"BoatAdmin.SendForLocalShip: {rpc}, returns {sent}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"BoatAdmin.SendForLocalShip.{rpc}", LogEvery.Normal,
+                $"BoatAdmin.SendForLocalShip: {rpc}, returns {sent}");
+        }
         return sent;
     }
 
@@ -110,8 +116,11 @@ internal static class BoatAdmin
         var answer = new ZPackage();
         answer.Write(count);
         KyRpc.ToPeer(sender, CheckResultRpc, answer);
-        ModLog.Every($"BoatAdmin.OnCheck.{sender}", LogEvery.Normal,
-            $"BoatAdmin.OnCheck: sender {sender}, restorable {count}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"BoatAdmin.OnCheck.{sender}", LogEvery.Normal,
+                $"BoatAdmin.OnCheck: sender {sender}, restorable {count}");
+        }
     }
 
     private static void OnResult(long sender, ZPackage package)
@@ -128,7 +137,11 @@ internal static class BoatAdmin
     private static void OnCheckResult(long sender, ZPackage package)
     {
         Restorable = package.ReadInt();
-        ModLog.Every("BoatAdmin.OnCheckResult", LogEvery.Normal, $"BoatAdmin.OnCheckResult: restorable {Restorable}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BoatAdmin.OnCheckResult", LogEvery.Normal,
+                $"BoatAdmin.OnCheckResult: restorable {Restorable}");
+        }
     }
 
     /// Server: gives the glitched chests their journal content back (D-025); the answer for the admin.

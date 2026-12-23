@@ -48,7 +48,7 @@ internal static class BoatVault
             Collect();
         }
 
-        if (ModLog.IsDue("BoatVault.Tick", RuleLog.DetailSeconds))
+        if (ModLog.IsDue("BoatVault.Tick", RuleLog.DetailSeconds) && RuleLog.IsOn())
         {
             ModLog.Every("BoatVault.Tick", RuleLog.DetailSeconds,
                 $"BoatVault.Tick: collecting {_collecting}, prefab {_prefab}, {Found.Count} ships found");
@@ -96,8 +96,11 @@ internal static class BoatVault
             Snapshot(Found.ToList());
         }
 
-        ModLog.Every("BoatVault.Collect", RuleLog.DetailSeconds,
-            $"BoatVault.Collect: prefab {_prefab}, sector {_sector}, {Found.Count} ships");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BoatVault.Collect", RuleLog.DetailSeconds,
+                $"BoatVault.Collect: prefab {_prefab}, sector {_sector}, {Found.Count} ships");
+        }
     }
 
     /// Watches the ships (BoatLedger) and records the ones the journal does not know yet. Rows of known boats are not
@@ -161,8 +164,11 @@ internal static class BoatVault
 
         if (layout != null || ModLog.IsDue("BoatVault.OnDestroyed", RuleLog.DetailSeconds))
         {
-            ModLog.Every("BoatVault.OnDestroyed", RuleLog.DetailSeconds,
-                $"BoatVault.OnDestroyed: ZDO {zdo.m_uid}, ship {layout != null}, {crates} crates");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("BoatVault.OnDestroyed", RuleLog.DetailSeconds,
+                    $"BoatVault.OnDestroyed: ZDO {zdo.m_uid}, ship {layout != null}, {crates} crates");
+            }
         }
     }
 }

@@ -89,8 +89,11 @@ internal sealed class CraftProxy
             _host.transform.position = ship.GetPosition() + Vector3.down;
         }
 
-        ModLog.Every($"CraftProxy.Follow.{_slot}", LogEvery.Rare,
-            $"CraftProxy.Follow: slot {_slot}, ship {ship != null}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"CraftProxy.Follow.{_slot}", LogEvery.Rare,
+                $"CraftProxy.Follow: slot {_slot}, ship {ship != null}");
+        }
     }
 
     internal void Remove()

@@ -58,8 +58,11 @@ internal sealed class CraftChestProxies : MonoBehaviour
             }
         }
 
-        ModLog.Every("CraftChestProxies.Update", LogEvery.Slow,
-            $"CraftChestProxies.Update: on {on}, {_proxies.Count} chests");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CraftChestProxies.Update", LogEvery.Slow,
+                $"CraftChestProxies.Update: on {on}, {_proxies.Count} chests");
+        }
     }
 
     private void OnDestroy()
@@ -86,8 +89,11 @@ internal sealed class CraftChestProxies : MonoBehaviour
         }
 
         string chests = string.Join(" ", slots);
-        ModLog.Every("CraftChestProxies.Gone", LogEvery.Often,
-            $"CraftChestProxies.Gone: ship {ship}, chests {chests}, returns {removed} removed");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CraftChestProxies.Gone", LogEvery.Often,
+                $"CraftChestProxies.Gone: ship {ship}, chests {chests}, returns {removed} removed");
+        }
         return removed;
     }
 
@@ -141,7 +147,10 @@ internal sealed class CraftChestProxies : MonoBehaviour
             KyRpc.ToServer(CraftChestServer.ListMessage, package);
         }
 
-        ModLog.Every("CraftChestProxies.Ask", LogEvery.Slow, $"CraftChestProxies.Ask: {ships.Count} ships near");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CraftChestProxies.Ask", LogEvery.Slow, $"CraftChestProxies.Ask: {ships.Count} ships near");
+        }
     }
 
     private void OnChests(long sender, ZPackage package)
@@ -175,8 +184,11 @@ internal sealed class CraftChestProxies : MonoBehaviour
             _proxies.Remove(gone);
         }
 
-        ModLog.Every("CraftChestProxies.OnChests", LogEvery.Slow,
-            $"CraftChestProxies.OnChests: from {sender}, {count} offered, {_proxies.Count} kept");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CraftChestProxies.OnChests", LogEvery.Slow,
+                $"CraftChestProxies.OnChests: from {sender}, {count} offered, {_proxies.Count} kept");
+        }
     }
 
     private void Clear()

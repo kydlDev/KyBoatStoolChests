@@ -13,9 +13,8 @@ namespace BoatStoolChests.Presentation.Hub.Registration;
 ///     is NO menu key, window or input lock in this mod: KydlCore owns them. Row 1 of the hub shows this mod
 ///     (SetModTitle), row 2 its tabs. The settings tab is always there; a feature's own tab is added by its Start and
 ///     removed by its Stop (FeatureRegistry), so a feature that is switched off leaves no stale tab behind. What a tab
-///     DRAWS is a view in the Unity project
-///     (BoatStoolChests-Unity/Assets/BoatStoolChests_UI/Runtime);
-///     what it SHOWS (values, callbacks) comes from src/Presentation/Hub/ViewModels.
+///     DRAWS is a view in the Unity project (BoatStoolChests-Unity/Assets/BoatStoolChests_UI/Runtime); what it SHOWS
+///     (values, callbacks) comes from src/Presentation/Hub/ViewModels.
 /// </summary>
 internal static class HubTabs
 {
@@ -71,8 +70,7 @@ internal static class HubTabs
         bool gone = !KyHub.HasTab(Plugin.ModGuid, id);
         ModLog.Verbose("HubTabs: tab '" + id + "' " + (removed
             ? "removed"
-            : "was not " +
-              "registered") + (gone ? "" : " - STILL THERE"));
+            : "was not registered") + (gone ? "" : " - STILL THERE"));
         return gone;
     }
 }

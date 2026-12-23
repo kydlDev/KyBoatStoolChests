@@ -38,8 +38,11 @@ internal static class CraftChestServer
             crafters.AddRange(peers.Where(p => Time.time - p.Value <= OfferMemory).Select(p => p.Key));
         }
 
-        ModLog.Every($"CraftChestServer.CraftersOf.{ship}.{slot}", 1d,
-            $"CraftChestServer.CraftersOf: ship {ship}, chest {slot}, returns {crafters.Count} players");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"CraftChestServer.CraftersOf.{ship}.{slot}", 1d,
+                $"CraftChestServer.CraftersOf: ship {ship}, chest {slot}, returns {crafters.Count} players");
+        }
         return crafters;
     }
 
@@ -63,8 +66,11 @@ internal static class CraftChestServer
             offer.AddRange(Hidden(peer, ship, layout));
         }
 
-        ModLog.Every($"CraftChestServer.Offer.{peer}", RuleLog.DetailSeconds,
-            $"CraftChestServer.Offer: peer {peer}, ship {shipId}, returns {offer.Count} chests");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"CraftChestServer.Offer.{peer}", RuleLog.DetailSeconds,
+                $"CraftChestServer.Offer: peer {peer}, ship {shipId}, returns {offer.Count} chests");
+        }
         return offer;
     }
 
@@ -101,8 +107,11 @@ internal static class CraftChestServer
         }
 
         peers[peer] = Time.time;
-        ModLog.Every($"CraftChestServer.Remember.{ship}.{slot}", RuleLog.DetailSeconds,
-            $"CraftChestServer.Remember: ship {ship}, chest {slot}, peer {peer}, {peers.Count} players");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"CraftChestServer.Remember.{ship}.{slot}", RuleLog.DetailSeconds,
+                $"CraftChestServer.Remember: ship {ship}, chest {slot}, peer {peer}, {peers.Count} players");
+        }
     }
 
     /// A hidden chest of a boat near the player: something a crafting mod may take from or store into.
@@ -209,8 +218,11 @@ internal static class CraftChestServer
         }
 
         bool sent = KyRpc.ToPeer(sender, ChestsMessage, reply);
-        ModLog.Every($"CraftChestServer.OnList.{sender}", RuleLog.DetailSeconds,
-            $"CraftChestServer.OnList: {count} ships, {chests.Count} chests, returns {sent}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"CraftChestServer.OnList.{sender}", RuleLog.DetailSeconds,
+                $"CraftChestServer.OnList: {count} ships, {chests.Count} chests, returns {sent}");
+        }
     }
 
     private static void OnTake(long sender, ZPackage package)

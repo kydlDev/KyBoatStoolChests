@@ -25,7 +25,10 @@ internal static class AzuBoxes
         {
             Find();
             bool present = _add != null && _remove != null;
-            ModLog.Every("AzuBoxes.Present", LogEvery.Rare, $"AzuBoxes.Present: returns {present}");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AzuBoxes.Present", LogEvery.Rare, $"AzuBoxes.Present: returns {present}");
+            }
             return present;
         }
     }

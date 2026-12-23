@@ -1,5 +1,6 @@
 // StoolWindowServer.Saves.cs - window saves (D-043): written once, when nobody has the boat chest open.
 
+using BoatStoolChests.Core;
 using System.Collections.Generic;
 using System.Linq;
 using BoatStoolChests.Features.StoolChests.Domain;
@@ -31,9 +32,12 @@ internal static partial class StoolWindowServer
         }
 
         PushToHolders(ship, layout, slot, LockBook.NoHolder);
-        ModLog.Every($"StoolWindowServer.Store.{ship.m_uid}.{slot}", SaveLogEvery,
-            $"StoolWindowServer.Store: ship {ship.m_uid}, chest {slot}, {BoatSlots.Read(items).Count} stacks, " +
-            $"held {held}, waits {waits}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"StoolWindowServer.Store.{ship.m_uid}.{slot}", SaveLogEvery,
+                $"StoolWindowServer.Store: ship {ship.m_uid}, chest {slot}, {BoatSlots.Read(items).Count} stacks, " +
+                $"held {held}, waits {waits}");
+        }
     }
 
     /// D-046: server code rewrote these chests in the boat: whoever has them open gets the new content.
@@ -55,8 +59,8 @@ internal static partial class StoolWindowServer
     {
         bool waiting = Pending.TryGetValue((ship.m_uid, slot), out byte[] saved);
         byte[] bytes = waiting ? saved : ship.GetByteArray(BoatSlots.SlotHash(slot));
-        ModLog.Verbose($"StoolWindowServer.Current: ship {ship.m_uid}, chest {slot}, waiting save {waiting}, " +
-                       $"returns {bytes?.Length ?? 0} bytes");
+        ModLog.Verbose($"StoolWindowServer.Current: ship {ship.m_uid}, chest {slot}, waiting save {waiting}, returns " +
+                       $"{bytes?.Length ?? 0} bytes");
         return bytes;
     }
 
@@ -89,9 +93,12 @@ internal static partial class StoolWindowServer
             }
         }
 
-        ModLog.Every($"StoolWindowServer.Settle.{shipId}", 1d,
-            $"StoolWindowServer.Settle: ship {shipId}, {slots.Count} chests, force {force}, boat chest free {safe}, " +
-            $"returns {free.Count} free, {Pending.Count} saves still waiting");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"StoolWindowServer.Settle.{shipId}", 1d,
+                $"StoolWindowServer.Settle: ship {shipId}, {slots.Count} chests, force {force}, boat chest free " +
+                $"{safe}, returns {free.Count} free, {Pending.Count} saves still waiting");
+        }
         return free;
     }
 
@@ -111,8 +118,11 @@ internal static partial class StoolWindowServer
         }
 
         int written = before - Pending.Count;
-        ModLog.Every($"StoolWindowServer.SettleWaiting.{shipId}", SaveLogEvery,
-            $"StoolWindowServer.SettleWaiting: ship {shipId}, {waiting.Count} waiting, returns {written} written");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"StoolWindowServer.SettleWaiting.{shipId}", SaveLogEvery,
+                $"StoolWindowServer.SettleWaiting: ship {shipId}, {waiting.Count} waiting, returns {written} written");
+        }
         return written;
     }
 
@@ -143,8 +153,11 @@ internal static partial class StoolWindowServer
         }
 
         int written = before - Pending.Count;
-        ModLog.Every($"StoolWindowServer.SettleShip.{ship.m_uid}", SaveLogEvery,
-            $"StoolWindowServer.SettleShip: ship {ship.m_uid}, force {force}, returns {written} written");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"StoolWindowServer.SettleShip.{ship.m_uid}", SaveLogEvery,
+                $"StoolWindowServer.SettleShip: ship {ship.m_uid}, force {force}, returns {written} written");
+        }
         return written;
     }
 
@@ -158,8 +171,11 @@ internal static partial class StoolWindowServer
             written += ship != null ? SettleShip(ship, false) : 0;
         }
 
-        ModLog.Every("StoolWindowServer.SettleForWorldSave", SaveLogEvery,
-            $"StoolWindowServer.SettleForWorldSave: returns {written} written, {Pending.Count} still waiting");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StoolWindowServer.SettleForWorldSave", SaveLogEvery,
+                $"StoolWindowServer.SettleForWorldSave: returns {written} written, {Pending.Count} still waiting");
+        }
         return written;
     }
 }

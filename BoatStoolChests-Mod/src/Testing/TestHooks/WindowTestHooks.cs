@@ -104,10 +104,10 @@ internal static class WindowTestHooks
         }
 
         string refusal = StoolWindowClient.LastRefusal.Length == 0 ? "-" : StoolWindowClient.LastRefusal;
-        string result = $"open {StoolWindowClient.IsOpen}, slots {StoolWindowClient.Slots.Count}, " +
-                        $"first {(StoolWindowClient.Slots.Count > 0 ? StoolWindowClient.Slots[0] : -9)}, " +
-                        $"shown {StoolWindowClient.Shown}, saves {StoolWindowClient.Sent}, " +
-                        $"updates {StoolWindowClient.Updates}, refusal '{refusal}', {string.Join(" | ", blocks)}";
+        string result = $"open {StoolWindowClient.IsOpen}, slots {StoolWindowClient.Slots.Count}, first " +
+                        $"{(StoolWindowClient.Slots.Count > 0 ? StoolWindowClient.Slots[0] : -9)}, shown " +
+                        $"{StoolWindowClient.Shown}, saves {StoolWindowClient.Sent}, updates " +
+                        $"{StoolWindowClient.Updates}, refusal '{refusal}', {string.Join(" | ", blocks)}";
         ModLog.Verbose($"WindowTestHooks.State: returns {result}");
         return result;
     }

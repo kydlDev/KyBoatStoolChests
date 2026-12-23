@@ -114,8 +114,8 @@ internal static class VaultTestHooks
                 Rigidbody body = c.GetComponent<Rigidbody>();
                 Vector3 at = c.transform.position;
                 float ground = ZoneSystem.instance.GetGroundHeight(at);
-                parts.Add($"y {at.y:F2} ground {ground:F2} kinematic {body != null && body.isKinematic} " +
-                          $"sleeping {body != null && body.IsSleeping()} owner {view.IsOwner()}");
+                parts.Add($"y {at.y:F2} ground {ground:F2} kinematic {body != null && body.isKinematic} sleeping " +
+                          $"{body != null && body.IsSleeping()} owner {view.IsOwner()}");
             }
         }
 

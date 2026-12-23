@@ -65,8 +65,8 @@ internal static class LocalWindowTestHooks
                     chest != null;
         string window = chest != null ? Describe(chest.GetInventory().GetAllItems()) : "-";
         string seen = Describe(BoatSlots.Read(_lastBytes));
-        string result = $"open {open}, window {window}, changes {_changes}, callback {seen}, " +
-                        $"networked {networked}, closes {_closes}";
+        string result = $"open {open}, window {window}, changes {_changes}, callback {seen}, networked {networked}, " +
+                        $"closes {_closes}";
         ModLog.Verbose($"LocalWindowTestHooks.State: returns {result}");
         return result;
     }
@@ -133,8 +133,8 @@ internal static class LocalWindowTestHooks
         int icons = elements.Count(e => e.m_icon != null && e.m_icon.enabled && e.m_icon.sprite != null);
         Inventory inventory = grid.GetInventory();
         string result =
-            $"grid {inventory?.GetWidth()}x{inventory?.GetHeight()}, cells {elements.Count}, icons {icons}, " +
-            $"active {grid.gameObject.activeInHierarchy}";
+            $"grid {inventory?.GetWidth()}x{inventory?.GetHeight()}, cells {elements.Count}, icons {icons}, active " +
+            $"{grid.gameObject.activeInHierarchy}";
         ModLog.Verbose($"LocalWindowTestHooks.Grid: returns {result}");
         return result;
     }

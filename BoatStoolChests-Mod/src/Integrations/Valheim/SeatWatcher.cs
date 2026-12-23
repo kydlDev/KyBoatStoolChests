@@ -34,7 +34,7 @@ internal sealed class SeatWatcher : MonoBehaviour
             BoatVault.Tick();
         }
 
-        if (ModLog.IsDue("SeatWatcher.Update", RuleLog.DetailSeconds))
+        if (ModLog.IsDue("SeatWatcher.Update", RuleLog.DetailSeconds) && RuleLog.IsOn())
         {
             ModLog.Every("SeatWatcher.Update", RuleLog.DetailSeconds, $"SeatWatcher.Update: {_seated} players seated");
         }
@@ -66,8 +66,11 @@ internal sealed class SeatWatcher : MonoBehaviour
             Look(ZDOMan.GetSessionID(), Player.m_localPlayer.GetComponent<ZNetView>()?.GetZDO());
         }
 
-        ModLog.Every("SeatWatcher.Watch", RuleLog.DetailSeconds,
-            $"SeatWatcher.Watch: {connected.Count} players connected, {_seated} seated");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("SeatWatcher.Watch", RuleLog.DetailSeconds,
+                $"SeatWatcher.Watch: {connected.Count} players connected, {_seated} seated");
+        }
     }
 
     private void Look(long peer, ZDO player)
@@ -84,7 +87,7 @@ internal sealed class SeatWatcher : MonoBehaviour
             SeatViews.RememberSeat(peer, shipId, view);
         }
 
-        if (ModLog.IsDue($"SeatWatcher.Look.{peer}", RuleLog.DetailSeconds))
+        if (ModLog.IsDue($"SeatWatcher.Look.{peer}", RuleLog.DetailSeconds) && RuleLog.IsOn())
         {
             ModLog.Every($"SeatWatcher.Look.{peer}", RuleLog.DetailSeconds,
                 $"SeatWatcher.Look: peer {peer}, ship {shipId}, view {view}");

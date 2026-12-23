@@ -41,8 +41,8 @@ internal static class JournalFile
         if (!File.Exists(path))
         {
             ModLog.Warn(
-                $"JournalFile.Load: no journal at {path} - fine for a new world; if chests are missing, restore " +
-                "the file (or journal.bak) there before starting the world");
+                $"JournalFile.Load: no journal at {path} - fine for a new world; if chests are missing, restore the " +
+                $"file (or journal.bak) there before starting the world");
         }
         else
         {

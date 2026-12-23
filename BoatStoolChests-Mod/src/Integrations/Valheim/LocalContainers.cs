@@ -58,8 +58,8 @@ internal static class LocalContainers
         // container is in use. The window is shown in this same frame (in use), so the items would never load: load
         // them now, before the window is shown
         bool loaded = (bool)AccessTools.Method(typeof(Container), "Load").Invoke(container, null);
-        ModLog.Verbose($"LocalContainers.Create: {hostName} {width}x{height}, removed from ZNetScene {listed}, " +
-                       $"items loaded now {loaded}, {container.GetInventory().NrOfItems()} stacks");
+        ModLog.Verbose($"LocalContainers.Create: {hostName} {width}x{height}, removed from ZNetScene {listed}, items " +
+                       $"loaded now {loaded}, {container.GetInventory().NrOfItems()} stacks");
         return (host, container);
     }
 }

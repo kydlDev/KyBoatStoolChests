@@ -38,7 +38,11 @@ internal static class StoolResize
         {
             bool follows = _follows ?? ModSettings.StoolSizeFollowsBoat;
             string held = _follows?.ToString() ?? "no";
-            ModLog.Every("StoolResize.Follows", LogEvery.Slow, $"StoolResize.Follows: held {held}, returns {follows}");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StoolResize.Follows", LogEvery.Slow,
+                    $"StoolResize.Follows: held {held}, returns {follows}");
+            }
             return follows;
         }
     }
@@ -151,7 +155,7 @@ internal static class StoolResize
             if (dedicated || !UnifiedPopup.IsAvailable())
             {
                 ModLog.Warn($"StoolResize: {stacks} stack(s) of {over.Count} chest(s) would go into cargo crates, " +
-                            "the old sizes stay until the admin who switched the setting answers yes");
+                            $"the old sizes stay until the admin who switched the setting answers yes");
             }
             else
             {
@@ -214,14 +218,17 @@ internal static class StoolResize
             List<ChestOverflow> over = StoolSpill.Overflowing();
             if (over.Count > 0)
             {
-                ModLog.Warn($"StoolResize: the stool chests got smaller, {over.Sum(o => o.Stacks.Count)} stack(s) " +
-                            $"of {over.Count} chest(s) go into cargo crates");
+                ModLog.Warn($"StoolResize: the stool chests got smaller, {over.Sum(o => o.Stacks.Count)} stack(s) of " +
+                            $"{over.Count} chest(s) go into cargo crates");
                 crates = StoolSpill.Apply(over);
             }
         }
 
-        ModLog.Every("StoolResize.SpillIfDue", LogEvery.Slow,
-            $"StoolResize.SpillIfDue: due {_spillDue}, returns {crates}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StoolResize.SpillIfDue", LogEvery.Slow,
+                $"StoolResize.SpillIfDue: due {_spillDue}, returns {crates}");
+        }
         return crates;
     }
 }

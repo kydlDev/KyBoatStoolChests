@@ -35,8 +35,8 @@ internal static class ViewChoice
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"ViewChoice.Pick(seated={seatedView}, remembered={rememberedView}, age={rememberedAge}): " +
-                $"returns {view}");
+                $"ViewChoice.Pick(seated={seatedView}, remembered={rememberedView}, age={rememberedAge}): returns " +
+                $"{view}");
         }
 
         return view;

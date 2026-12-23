@@ -12,10 +12,9 @@ namespace BoatStoolChests.Testing;
 ///     In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds this class by its NAME
 ///     `InGameTests`). Startup_* run when the main menu is reached; World_* run 5 s after a world is loaded; both again
 ///     on GameProbe's RetestKey (PageDown). Each method: static, no parameters, returns a text starting with PASS /
-///     FAIL / SKIP and the detail with numbers
-///     + units, e.g. "FAIL: coil radius 0.900 m, expected 0.180 m". null or an exception counts as FAIL. Results land
-///     in the session report. Keep them cheap and read-only: they also run in players' games when GameProbe is
-///     installed there (it never is for players).
+///     FAIL / SKIP and the detail with numbers + units, e.g. "FAIL: coil radius 0.900 m, expected 0.180 m". null or an
+///     exception counts as FAIL. Results land in the session report. Keep them cheap and read-only: they also run in
+///     players' games when GameProbe is installed there (it never is for players).
 /// </summary>
 internal static class InGameTests
 {
@@ -50,11 +49,10 @@ internal static class InGameTests
             }
         }
 
-        ModLog.Verbose("InGameTests: Startup_FeaturesInstalled " + inst.Features.Count + " feature(s)," +
-                       " " + running + " running");
+        ModLog.Verbose("InGameTests: Startup_FeaturesInstalled " + inst.Features.Count + " " +
+                       "feature(s), " + running + " running");
         return inst.Features.Count > 0
-            ? "PASS: " + inst.Features.Count + " feature(s), " + running + " runnin" +
-              "g"
+            ? "PASS: " + inst.Features.Count + " feature(s), " + running + " running"
             : "FAIL: no feature registered";
     }
 
@@ -65,8 +63,7 @@ internal static class InGameTests
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
         return loaded
             ? "PASS: " + CoreGuid + " is loaded"
-            : "FAIL:" +
-              " " + CoreGuid + " is not loaded (this mod requires it)";
+            : "FAIL: " + CoreGuid + " is not loaded (this mod requires it)";
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
@@ -76,7 +73,6 @@ internal static class InGameTests
         ModLog.Verbose("InGameTests: World_PlayerPresent player " + (p != null ? p.GetPlayerName() : "null"));
         return p != null
             ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1")
-            : "FAIL: " +
-              "no local player 5 s after the world loaded";
+            : "FAIL: no local player 5 s after the world loaded";
     }
 }

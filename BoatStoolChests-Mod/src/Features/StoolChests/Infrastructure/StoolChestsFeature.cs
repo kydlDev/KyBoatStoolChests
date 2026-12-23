@@ -26,7 +26,7 @@ internal sealed class StoolChestsFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(null);
-        if (ModLog.IsDue("StoolChestsFeature.IsEnabled", RuleLog.DetailSeconds))
+        if (ModLog.IsDue("StoolChestsFeature.IsEnabled", RuleLog.DetailSeconds) && RuleLog.IsOn())
         {
             ModLog.Every("StoolChestsFeature.IsEnabled", RuleLog.DetailSeconds,
                 $"StoolChestsFeature.IsEnabled: returns {enabled}");

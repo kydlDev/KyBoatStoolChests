@@ -30,8 +30,8 @@ internal static class CraftChestPut
             // D-044: the chest is open in a window; what the mod stored lands in a crate at the boat, never lost
             CrateDropper.Drop(ship.GetPosition(), new List<(byte[], int, int)>
                 { (BoatSlots.Save(added, new SlotSize(CrateSide, CrateSide)), CrateSide, CrateSide) });
-            ModLog.Warn($"CraftChestPut.OnPut: chest {slot} is open in a player's window, {added.Count} stacks " +
-                        "went into a cargo crate");
+            ModLog.Warn($"CraftChestPut.OnPut: chest {slot} is open in a player's window, {added.Count} stacks went " +
+                        $"into a cargo crate");
         }
         else if (usable)
         {

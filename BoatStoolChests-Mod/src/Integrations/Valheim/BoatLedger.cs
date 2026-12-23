@@ -44,8 +44,11 @@ internal static class BoatLedger
             EnsureKnown(ship);
         }
 
-        ModLog.Every($"BoatLedger.Track.{ship.m_uid}", RuleLog.DetailSeconds,
-            $"BoatLedger.Track: ship {ship.m_uid}, {ShownHash.Count} ships watched");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"BoatLedger.Track.{ship.m_uid}", RuleLog.DetailSeconds,
+                $"BoatLedger.Track: ship {ship.m_uid}, {ShownHash.Count} ships watched");
+        }
     }
 
     /// Twice a second from SeatWatcher: a changed shown view (window, crafting mod, anything) is recorded.
@@ -72,8 +75,11 @@ internal static class BoatLedger
             }
         }
 
-        ModLog.Every("BoatLedger.Poll", RuleLog.DetailSeconds,
-            $"BoatLedger.Poll: {ShownHash.Count} ships, {changed} shown views changed");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BoatLedger.Poll", RuleLog.DetailSeconds,
+                $"BoatLedger.Poll: {ShownHash.Count} ships, {changed} shown views changed");
+        }
     }
 
     /// Records what the boat chest shows (one chest, or every chest for the mast overview) as legitimate.
@@ -185,7 +191,10 @@ internal static class BoatLedger
                 }
             }
 
-            ModLog.Every("BoatLedger.Hash", RuleLog.DetailSeconds, $"BoatLedger.Hash: returns {hash}");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("BoatLedger.Hash", RuleLog.DetailSeconds, $"BoatLedger.Hash: returns {hash}");
+            }
             return hash;
         }
     }

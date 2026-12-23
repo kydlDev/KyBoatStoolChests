@@ -52,8 +52,8 @@ internal static class LocalChestWindow
         }
 
         int held = Chest?.GetInventory()?.NrOfItems() ?? -1;
-        ModLog.Verbose($"LocalChestWindow.Open: {name} {width}x{height}, given {items?.Length ?? 0} bytes, " +
-                       $"the window holds {held} stacks, returns {shown}");
+        ModLog.Verbose($"LocalChestWindow.Open: {name} {width}x{height}, given {items?.Length ?? 0} bytes, the " +
+                       $"window holds {held} stacks, returns {shown}");
         return shown;
     }
 
@@ -137,8 +137,11 @@ internal sealed class LocalChestFollower : MonoBehaviour
             // not open yet: the game builds the window
         }
 
-        ModLog.Every("LocalChestFollower.Update", LogEvery.Normal,
-            $"LocalChestFollower.Update: open {open}, seen open {_seenOpen}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("LocalChestFollower.Update", LogEvery.Normal,
+                $"LocalChestFollower.Update: open {open}, seen open {_seenOpen}");
+        }
     }
 
     private void OnDestroy()

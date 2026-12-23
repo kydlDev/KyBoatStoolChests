@@ -1,5 +1,6 @@
 // StoolWindowServer.Craft.cs - chests leave every player's crafting before a window shows them (D-044, D-045).
 
+using BoatStoolChests.Core;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,8 +39,11 @@ internal static partial class StoolWindowServer
         }
 
         string chests = string.Join(" ", slots);
-        ModLog.Every($"StoolWindowServer.Reserve.{ship}", 1d,
-            $"StoolWindowServer.Reserve: ship {ship}, chests {chests} taken from crafting, returns {told} told");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"StoolWindowServer.Reserve.{ship}", 1d,
+                $"StoolWindowServer.Reserve: ship {ship}, chests {chests} taken from crafting, returns {told} told");
+        }
         return told;
     }
 
@@ -89,8 +93,11 @@ internal static partial class StoolWindowServer
     private static bool StillAwaited(ZDOID shipId, List<int> slots)
     {
         bool waiting = slots.Any(s => Awaiting.TryGetValue((shipId, s), out HashSet<long> peers) && peers.Count > 0);
-        ModLog.Every($"StoolWindowServer.StillAwaited.{shipId}", 1d,
-            $"StoolWindowServer.StillAwaited: ship {shipId}, {slots.Count} chests, returns {waiting}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"StoolWindowServer.StillAwaited.{shipId}", 1d,
+                $"StoolWindowServer.StillAwaited: ship {shipId}, {slots.Count} chests, returns {waiting}");
+        }
         return waiting;
     }
 
@@ -104,8 +111,12 @@ internal static partial class StoolWindowServer
             Awaiting.Remove((shipId, slot));
         }
 
-        ModLog.Every($"StoolWindowServer.EndGrace.{shipId}", 1d,
-            $"StoolWindowServer.EndGrace: ship {shipId}, waited {waited:0.000} s, {unanswered} players did not answer");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every($"StoolWindowServer.EndGrace.{shipId}", 1d,
+                $"StoolWindowServer.EndGrace: ship {shipId}, waited {waited:0.000} s, {unanswered} players did not " +
+                    $"answer");
+        }
     }
 
     /// D-044: a player's crafting dropped the chests: it no longer holds up the window.

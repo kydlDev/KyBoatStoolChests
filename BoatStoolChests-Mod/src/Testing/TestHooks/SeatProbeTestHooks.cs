@@ -57,9 +57,9 @@ internal static class SeatProbeTestHooks
         Transform seat = chair.m_attachPoint != null ? chair.m_attachPoint : chair.transform;
         player.transform.position = seat.position + Vector3.up * SeatLift;
         bool sat = chair.Interact(player, false, false);
-        return $"sitting on stool {index} ({chair.name}), interact {sat}, attached {player.IsAttached()}, " +
-               $"distance {Vector3.Distance(player.transform.position, chair.transform.position):0.0} " +
-               $"use {chair.m_useDistance:0.0}";
+        return $"sitting on stool {index} ({chair.name}), interact {sat}, attached {player.IsAttached()}, distance " +
+               $"{Vector3.Distance(player.transform.position, chair.transform.position):0.0} use " +
+               $"{chair.m_useDistance:0.0}";
     }
 
     /// What the player's ZDO says: "parent ship True, joint attachpoint, chairs: a|b|c".

@@ -17,8 +17,8 @@ internal static class SizeTestHooks
         ShipLayout layout = zdo != null ? VanillaChestViews.LayoutOf(zdo) : null;
         Container live = ship != null ? ship.GetComponentInChildren<Container>(true) : null;
         string result = layout != null && live != null
-            ? $"boat {layout.Sizes[0].Width}x{layout.Sizes[0].Height}, stool {layout.Sizes[1].Width}x" +
-              $"{layout.Sizes[1].Height}, live {live.m_width}x{live.m_height}"
+            ? $"boat {layout.Sizes[0].Width}x{layout.Sizes[0].Height}, stool " +
+              $"{layout.Sizes[1].Width}x{layout.Sizes[1].Height}, live {live.m_width}x{live.m_height}"
             : "FAIL: no ship";
         ModLog.Verbose($"SizeTestHooks.Report: returns {result}");
         return result;
