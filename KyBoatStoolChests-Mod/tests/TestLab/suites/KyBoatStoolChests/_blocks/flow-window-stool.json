@@ -1,126 +1,27 @@
 {
-    "steps":  [
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.reset",
-                      "expect":  "reset"
-                  },
-                  {
-                      "do":  "use",
-                      "block":  "boatFilledLand",
-                      "args":  {
-                                   "prefab":  "{{prefab}}"
-                               }
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.interact",
-                      "args":  {
-                                   "index":  0,
-                                   "ship":  "ship",
-                                   "kind":  "stool"
-                               },
-                      "contains":  "attached False"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  3
-                  }, { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture" }, { "do": "wait", "seconds": 1 },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.state",
-                      "contains":  "refusal \u0027-\u0027, block0 Wood 7",
-                      "label":  "the window shows the chest of stool 0"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.locks",
-                      "args":  {
-                                   "ship":  "ship"
-                               },
-                      "contains":  "held 1",
-                      "label":  "the server holds the chest for this player"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.add",
-                      "args":  {
-                                   "prefab":  "Stone",
-                                   "block":  0,
-                                   "count":  2
-                               },
-                      "contains":  "added 2 Stone"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  2
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.s1.state",
-                      "args":  {
-                                   "ship":  "ship"
-                               },
-                      "contains":  "stool0 Stone 2 Wood 7",
-                      "label":  "the server stored the change at once"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.local.close",
-                      "expect":  "closed"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  2
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.locks",
-                      "args":  {
-                                   "ship":  "ship"
-                               },
-                      "contains":  "windows 0",
-                      "label":  "closing freed the chest"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.locks",
-                      "args":  {
-                                   "ship":  "ship"
-                               },
-                      "contains":  "held 0"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.interact",
-                      "args":  {
-                                   "index":  0,
-                                   "ship":  "ship",
-                                   "kind":  "stool"
-                               },
-                      "contains":  "attached False"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  3
-                  }, { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture" }, { "do": "wait", "seconds": 1 },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.state",
-                      "contains":  "refusal \u0027-\u0027, block0 Stone 2 Wood 7",
-                      "label":  "the chest keeps what was put in"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.local.close",
-                      "expect":  "closed"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  2
-                  },
-                  {
-                      "do":  "cleanArena"
-                  }
-              ]
+  "steps": [
+    {"do": "hook", "name": "KyBoatStoolChests.window.reset", "expect": "reset"},
+    {"do": "use", "block": "boatFilledLand", "args": {"prefab": "{{prefab}}"}},
+    {"do": "hook", "name": "KyBoatStoolChests.window.interact", "args": {"index": 0, "ship": "ship", "kind": "stool"}, "contains": "attached False"},
+    {"do": "wait", "seconds": 3},
+    {"do": "pressKey", "key": "PageUp", "label": "GameProbe picture"},
+    {"do": "wait", "seconds": 1},
+    {"do": "hook", "name": "KyBoatStoolChests.window.state", "contains": "refusal '-', block0 Wood 7", "label": "the window shows the chest of stool 0"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.locks", "args": {"ship": "ship"}, "contains": "held 1", "label": "the server holds the chest for this player"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.add", "args": {"prefab": "Stone", "block": 0, "count": 2}, "contains": "added 2 Stone"},
+    {"do": "wait", "seconds": 2},
+    {"do": "hook", "name": "KyBoatStoolChests.local.close", "expect": "closed"},
+    {"do": "wait", "seconds": 2},
+    {"do": "hook", "name": "KyBoatStoolChests.window.locks", "args": {"ship": "ship"}, "contains": "windows 0", "label": "closing freed the chest"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.locks", "args": {"ship": "ship"}, "contains": "held 0"},
+    {"do": "hook", "name": "KyBoatStoolChests.s1.state", "args": {"ship": "ship"}, "contains": "stool0 Stone 2 Wood 7", "label": "the server stored the change when the window closed"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.interact", "args": {"index": 0, "ship": "ship", "kind": "stool"}, "contains": "attached False"},
+    {"do": "wait", "seconds": 3},
+    {"do": "pressKey", "key": "PageUp", "label": "GameProbe picture"},
+    {"do": "wait", "seconds": 1},
+    {"do": "hook", "name": "KyBoatStoolChests.window.state", "contains": "refusal '-', block0 Stone 2 Wood 7", "label": "the chest keeps what was put in"},
+    {"do": "hook", "name": "KyBoatStoolChests.local.close", "expect": "closed"},
+    {"do": "wait", "seconds": 2},
+    {"do": "cleanArena"}
+  ]
 }

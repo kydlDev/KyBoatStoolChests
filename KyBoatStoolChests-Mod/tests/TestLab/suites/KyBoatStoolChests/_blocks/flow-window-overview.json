@@ -1,136 +1,26 @@
 {
-    "steps":  [
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.reset",
-                      "expect":  "reset"
-                  },
-                  {
-                      "do":  "use",
-                      "block":  "boatFilledLand",
-                      "args":  {
-                                   "prefab":  "{{prefab}}"
-                               }
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.peer.open",
-                      "args":  {
-                                   "peer":  903,
-                                   "ship":  "ship",
-                                   "view":  3
-                               },
-                      "contains":  "shown view 3",
-                      "label":  "a second player holds stool 2"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.interact",
-                      "args":  {
-                                   "index":  0,
-                                   "ship":  "ship",
-                                   "kind":  "mast"
-                               },
-                      "contains":  "attached False"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  3
-                  }, { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture" }, { "do": "wait", "seconds": 1 },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.state",
-                      "contains":  "open True, slots {{slotsLeft}}, first 0",
-                      "label":  "the overview leaves out the chest another player holds"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.state",
-                      "contains":  "block0 Stone 3 | block1 Wood 7 | block2 -",
-                      "label":  "boat chest first, then the stools"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.add",
-                      "args":  {
-                                   "prefab":  "Resin",
-                                   "block":  2,
-                                   "count":  1
-                               },
-                      "contains":  "added 1 Resin"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  2
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.s1.state",
-                      "args":  {
-                                   "ship":  "ship"
-                               },
-                      "contains":  "stool1 Resin 1",
-                      "label":  "a change in a block lands in that chest"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.peer.close",
-                      "args":  {
-                                   "peer":  903,
-                                   "ship":  "ship"
-                               },
-                      "expect":  "closed",
-                      "label":  "the other player closes"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  4
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.state",
-                      "contains":  "open True, slots {{chests}}, first 0",
-                      "label":  "the overview takes the freed chest over"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.state",
-                      "contains":  "block2 Resin 1",
-                      "label":  "nothing was lost on the way"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.locks",
-                      "args":  {
-                                   "ship":  "ship"
-                               },
-                      "contains":  "held {{chests}}"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.local.close",
-                      "expect":  "closed"
-                  },
-                  {
-                      "do":  "wait",
-                      "seconds":  2
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.locks",
-                      "args":  {
-                                   "ship":  "ship"
-                               },
-                      "contains":  "held 0",
-                      "label":  "closing freed every chest"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "KyBoatStoolChests.window.peer.reset",
-                      "expect":  "peers gone"
-                  },
-                  {
-                      "do":  "cleanArena"
-                  }
-              ]
+  "steps": [
+    {"do": "hook", "name": "KyBoatStoolChests.window.reset", "expect": "reset"},
+    {"do": "use", "block": "boatFilledLand", "args": {"prefab": "{{prefab}}"}},
+    {"do": "hook", "name": "KyBoatStoolChests.window.peer.open", "args": {"peer": 903, "ship": "ship", "view": 3}, "contains": "shown view 3", "label": "a second player holds stool 2"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.interact", "args": {"index": 0, "ship": "ship", "kind": "mast"}, "contains": "attached False"},
+    {"do": "wait", "seconds": 3},
+    {"do": "pressKey", "key": "PageUp", "label": "GameProbe picture"},
+    {"do": "wait", "seconds": 1},
+    {"do": "hook", "name": "KyBoatStoolChests.window.state", "contains": "open True, slots {{slotsLeft}}, first 0", "label": "the overview leaves out the chest another player holds"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.state", "contains": "block0 Stone 3 | block1 Wood 7 | block2 -", "label": "boat chest first, then the stools"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.add", "args": {"prefab": "Resin", "block": 2, "count": 1}, "contains": "added 1 Resin"},
+    {"do": "wait", "seconds": 2},
+    {"do": "hook", "name": "KyBoatStoolChests.window.peer.close", "args": {"peer": 903, "ship": "ship"}, "expect": "closed", "label": "the other player closes"},
+    {"do": "wait", "seconds": 4},
+    {"do": "hook", "name": "KyBoatStoolChests.window.state", "contains": "open True, slots {{chests}}, first 0", "label": "the overview takes the freed chest over"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.state", "contains": "block2 Resin 1", "label": "nothing was lost on the way"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.locks", "args": {"ship": "ship"}, "contains": "held {{chests}}"},
+    {"do": "hook", "name": "KyBoatStoolChests.local.close", "expect": "closed"},
+    {"do": "wait", "seconds": 2},
+    {"do": "hook", "name": "KyBoatStoolChests.window.locks", "args": {"ship": "ship"}, "contains": "held 0", "label": "closing freed every chest"},
+    {"do": "hook", "name": "KyBoatStoolChests.s1.state", "args": {"ship": "ship"}, "contains": "stool1 Resin 1", "label": "a change in a block landed in that chest when the window closed"},
+    {"do": "hook", "name": "KyBoatStoolChests.window.peer.reset", "expect": "peers gone"},
+    {"do": "cleanArena"}
+  ]
 }

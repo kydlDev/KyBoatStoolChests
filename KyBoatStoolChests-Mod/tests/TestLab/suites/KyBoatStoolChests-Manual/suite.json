@@ -3,5 +3,5 @@
   "description": "What needs a person (spec 8.13): looks, real key presses, feel. Skipped in unattended runs - an automated PASS never covers these. The tests without a checkpoint run by themselves; they are only not needed in every run (user 2026-12-24).",
   "include": [ "../KyBoatStoolChests/suite.json" ],
   "resetBetweenTests": true,
-  "tests": [ "hub-look", "probe-boat-chest", "probe-craft-ashlands", "probe-craft-longship", "probe-craft", "probe-crate-follow", "probe-local-window", "probe-reach", "probe-sea-map", "probe-seat" ]
+  "tests": [ "hub-look", "probe-boat-chest", "probe-craft-ashlands", "probe-craft-longship", "probe-craft", "probe-crate-follow", "probe-local-window", "probe-reach", "probe-sea-map", "probe-seat", "window-keys", "window-keys-longship", "window-keys-ashlands", "keys-press", "keys-press-longship", "keys-press-ashlands", "resize", "resize-longship", "resize-ashlands" ]
 }
