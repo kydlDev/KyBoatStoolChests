@@ -7,6 +7,7 @@
     <RootNamespace>KyBoatStoolChests.Tests.Integration</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\..\KyBoatStoolChests-Unity\Assets\KyBoatStoolChests_UI\Runtime\UiText.cs" Link="Mod\Ui\UiText.cs" />
     <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Features\*\Application\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Features\*\Execution\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />

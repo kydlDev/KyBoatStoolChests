@@ -1,6 +1,5 @@
 // TextTableRulesTests.cs - checks that every text key the code uses is in the mod's text table.
 
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -18,7 +17,7 @@ public class TextTableRulesTests
     [Test]
     public void EveryTextKeyInTheCode_IsInTheTable()
     {
-        List<string> used = Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories)
+        var used = Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories)
             .SelectMany(file => Key.Matches(File.ReadAllText(file)).Cast<Match>())
             .Select(match => match.Groups[1].Value).Distinct().ToList();
 
