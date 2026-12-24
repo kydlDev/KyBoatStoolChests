@@ -51,7 +51,28 @@ internal static class UiText
                                               "it was last used."
         },
         { "kyboatstoolchests_page_admin_noboat", "Stand or sit on a boat to check whether it lost items." },
-        { "kyboatstoolchests_page_last", "Server answer" }
+        { "kyboatstoolchests_page_last", "Server answer" },
+        { "kyboatstoolchests_window_boat", "Boat inventory (all chests)" },
+        { "kyboatstoolchests_window_stool", "Stool chest {0}" },
+        { "kyboatstoolchests_hover_boat", "boat inventory" },
+        { "kyboatstoolchests_left_one", "{0} chest is in use by other players." },
+        { "kyboatstoolchests_left_more", "{0} chests are in use by other players." },
+        { "kyboatstoolchests_refuse_server", "The server does not run the stool chests." },
+        { "kyboatstoolchests_refuse_boat", "This is not a boat with stool chests." },
+        { "kyboatstoolchests_refuse_chest", "The boat has no chest {0}." },
+        { "kyboatstoolchests_refuse_far", "You are too far from the boat." },
+        { "kyboatstoolchests_refuse_lost", "A chest of this boat lost items, an admin restores it first (F6)." },
+        { "kyboatstoolchests_refuse_taken", "Another player uses this chest." },
+        { "kyboatstoolchests_refuse_all", "Every chest of this boat is in use by other players." },
+        { "kyboatstoolchests_refuse_open", "Another player has the boat chest open." },
+        { "kyboatstoolchests_admin_asked", "Restore asked, waiting for the server" },
+        { "kyboatstoolchests_admin_stand", "Stand on a boat first" },
+        { "kyboatstoolchests_admin_only", "Only admins may restore chests" },
+        { "kyboatstoolchests_admin_unknown", "That boat is not known to the server" },
+        { "kyboatstoolchests_admin_none", "This boat has no stool chests" },
+        { "kyboatstoolchests_admin_open", "Someone has the boat chest open, try again when it is closed" },
+        { "kyboatstoolchests_admin_done", "Restored {0} chests ({1} items came back)" },
+        { "kyboatstoolchests_admin_nothing", "Nothing to restore: every chest matches its last legitimate content" }
     };
 
 
