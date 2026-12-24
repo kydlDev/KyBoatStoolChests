@@ -103,7 +103,7 @@ internal static partial class StoolWindowServer
         }
         else if (!ShipLayout.IsView(layout, view))
         {
-            result = WindowOpening.Refused(ServerText.Of("kyboatstoolchests_refuse_chest", view.ToString()));
+            result = WindowOpening.Refused("kyboatstoolchests_refuse_chest", view.ToString());
         }
         else if (!Near(peer, ship))
         {

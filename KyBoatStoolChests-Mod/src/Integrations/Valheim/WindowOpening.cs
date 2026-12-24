@@ -33,9 +33,9 @@ internal sealed class WindowOpening
     /// Chests the player asked for that another player holds or uses (not in the window).
     internal int Skipped { get; }
 
-    internal static WindowOpening Refused(string reason)
+    internal static WindowOpening Refused(string key, params string[] values)
     {
-        var refused = new WindowOpening(false, reason, 0, new List<WindowSection>(), 0);
+        var refused = new WindowOpening(false, ServerText.Of(key, values), 0, new List<WindowSection>(), 0);
         ModLog.Verbose($"WindowOpening.Refused: returns {refused.Describe()}");
         return refused;
     }
