@@ -12,5 +12,11 @@
     { "do": "relog", "timeout": 90 },
     { "do": "wait", "until": { "check": "hook", "name": "KyBoatStoolChests.boat.sameAsRemembered",
         "args": { "ship": "ship" }, "expect": "same" }, "timeout": 20 },
+    { "do": "hook", "name": "KyBoatStoolChests.ctrl.destroyShip", "args": { "ship": "ship" }, "expect": "destroyed",
+      "label": "cleanArena does not know a boat from before the relog, so the test removes it" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "KyBoatStoolChests.ctrl.removeCrates", "contains": "removed" },
+    { "do": "wait", "until": { "check": "hook", "name": "KyBoatStoolChests.boat.groundAhead", "args": { "distance": 20 },
+        "expect": "ground ok" }, "timeout": 15, "label": "the spot is free for the next test" },
     { "do": "cleanArena" }
   ] }
