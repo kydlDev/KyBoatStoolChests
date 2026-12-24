@@ -19,5 +19,5 @@
 - Works on dedicated servers. Players without the mod can join a server that has it, and console players reach the items through the boat chest.
 - Unit tests: 157
 - Integration tests: 99
-- TestLab tests: 85
+- TestLab tests: 67 in the suite, run 3 times in a row in the game on this build, all passed
 - Visual tests: 1
