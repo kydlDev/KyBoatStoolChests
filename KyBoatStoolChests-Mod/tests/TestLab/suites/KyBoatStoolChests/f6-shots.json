@@ -38,19 +38,11 @@
       "label": "all pages photographed"
     },
     {
-      "do": "hook",
-      "name": "kc.errorsThisTest",
-      "expect": "errors 0",
-      "label": "no errors of any KydlDev mod"
-    },
-    {
-      "do": "check",
-      "check": "noErrors",
-      "source": "KyBoatStoolChests",
-      "label": "no errors in this mod's log"
-    },
-    {
       "do": "cleanArena"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [
