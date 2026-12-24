@@ -1,0 +1,255 @@
+{
+  "steps": [
+    {
+      "do": "setConfig",
+      "guid": "com.kydldev.KyBoatStoolChests",
+      "section": "General",
+      "key": "Enable Stool Chest Crafting",
+      "value": "true"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.window.reset",
+      "expect": "reset"
+    },
+    {
+      "do": "use",
+      "block": "boatFilledLand",
+      "args": {
+        "prefab": "{{prefab}}"
+      }
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.put",
+      "args": {
+        "ship": "ship",
+        "slot": 0,
+        "prefab": "Wood",
+        "count": 20
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.put",
+      "args": {
+        "ship": "ship",
+        "slot": 1,
+        "prefab": "Wood",
+        "count": 30
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.put",
+      "args": {
+        "ship": "ship",
+        "slot": 0,
+        "prefab": "Stone",
+        "count": 1
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.window.interact",
+      "args": {
+        "ship": "ship",
+        "kind": "stool",
+        "index": 0
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.local.close"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.window.peer.open",
+      "args": {
+        "peer": 901,
+        "ship": "ship",
+        "view": 1
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.put",
+      "args": {
+        "ship": "ship",
+        "slot": 1,
+        "prefab": "Wood",
+        "count": 30
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.window.peer.close",
+      "args": {
+        "peer": 901,
+        "ship": "ship"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.window.peer.reset"
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.window.interact",
+      "args": {
+        "ship": "ship",
+        "kind": "mast",
+        "index": 0
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.local.close"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "KyBoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "cleanArena"
+    }
+  ]
+}
