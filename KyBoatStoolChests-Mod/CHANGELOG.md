@@ -18,6 +18,6 @@
 - An admin of a dedicated server has the admin part of the F6 Chests page. On a server without the mod that enlarges the boat chest, the admin's game tells the server its size.
 - Works on dedicated servers. Players without the mod can join a server that has it, and console players reach the items through the boat chest.
 - Unit tests: 157
-- Integration tests: 99
+- Integration tests: 100
 - TestLab tests: 67 in the suite, run 3 times in a row in the game on this build, all passed
 - Visual tests: 1
