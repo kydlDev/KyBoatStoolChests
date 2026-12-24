@@ -23,6 +23,8 @@ Press **F6** and pick KyBoatStoolChests, or edit `BepInEx/config/com.kydldev.KyB
 | Open Stool Chest Key, Open Stool Chest Pad | Shift + E, LT + LB + X | Your own key and button |
 | DebugLog / Enable | false | Detailed log lines for bug reports |
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 The **server** needs the mod and KydlCore. Players who also have it use Shift + E.
 
