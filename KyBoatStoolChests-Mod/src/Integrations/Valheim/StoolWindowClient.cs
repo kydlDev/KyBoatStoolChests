@@ -179,8 +179,8 @@ internal static class StoolWindowClient
         }
         else
         {
-            LastRefusal = reason;
-            CenterNotice.Show(reason);
+            LastRefusal = ServerText.Shown(reason);
+            CenterNotice.Show(LastRefusal);
         }
 
         ModLog.Verbose(
@@ -192,7 +192,9 @@ internal static class StoolWindowClient
         var rows = sections.Select(s => Math.Max(s.Height, RowsOf(BoatSlots.Read(s.Items)))).ToList();
         int width = OverviewLayout.WidthOf(sections.Select(s => s.Width));
         var layout = new OverviewLayout(rows, width);
-        string name = view == LockBook.MastView ? "Boat inventory (all chests)" : $"Stool chest {sections[0].Slot}";
+        string name = view == LockBook.MastView
+            ? Loc.T("kyboatstoolchests_window_boat")
+            : Loc.T("kyboatstoolchests_window_stool", sections[0].Slot.ToString());
         Inventory combined = Combine(sections, layout);
         var package = new ZPackage();
         combined.Save(package);
@@ -213,7 +215,8 @@ internal static class StoolWindowClient
 
             if (skipped > 0)
             {
-                CenterNotice.Show($"{skipped} chest{(skipped == 1 ? " is" : "s are")} in use by other players.");
+                CenterNotice.Show(Loc.T(skipped == 1 ? "kyboatstoolchests_left_one" : "kyboatstoolchests_left_more",
+                    skipped.ToString()));
             }
         }
 

@@ -53,7 +53,9 @@ internal static class ChairHoverPatch
         if (StoolKeyWatcher.IsInReach(__instance, Player.m_localPlayer) &&
             StoolWindowClient.IsBoatSeat(__instance, out bool mast))
         {
-            string what = mast ? "boat inventory" : "Stool chest " + StoolNumber(__instance);
+            string what = mast
+                ? Loc.T("kyboatstoolchests_hover_boat")
+                : Loc.T("kyboatstoolchests_window_stool", StoolNumber(__instance).ToString());
             __result += $"\n[<color=yellow><b>{StoolKey.Label()}</b></color>] {what}";
         }
 

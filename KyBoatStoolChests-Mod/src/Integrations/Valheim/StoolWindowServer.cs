@@ -95,19 +95,19 @@ internal static partial class StoolWindowServer
         WindowOpening result;
         if (!VanillaChestViews.Active || ZNet.instance == null || !ZNet.instance.IsServer())
         {
-            result = WindowOpening.Refused("The server does not run the stool chests.");
+            result = WindowOpening.Refused("kyboatstoolchests_refuse_server");
         }
         else if (layout == null)
         {
-            result = WindowOpening.Refused("This is not a boat with stool chests.");
+            result = WindowOpening.Refused("kyboatstoolchests_refuse_boat");
         }
         else if (!ShipLayout.IsView(layout, view))
         {
-            result = WindowOpening.Refused($"The boat has no chest {view}.");
+            result = WindowOpening.Refused(ServerText.Of("kyboatstoolchests_refuse_chest", view.ToString()));
         }
         else if (!Near(peer, ship))
         {
-            result = WindowOpening.Refused("You are too far from the boat.");
+            result = WindowOpening.Refused("kyboatstoolchests_refuse_far");
         }
         else
         {
@@ -126,7 +126,7 @@ internal static partial class StoolWindowServer
         WindowOpening result;
         if (VanillaChestViews.Blocked(ship, view))
         {
-            result = WindowOpening.Refused("A chest of this boat lost items, an admin restores it first (F6).");
+            result = WindowOpening.Refused("kyboatstoolchests_refuse_lost");
         }
         else
         {
@@ -158,14 +158,14 @@ internal static partial class StoolWindowServer
     /// Why no chest of the wanted view could be taken.
     private static string Unavailable(ZDO ship, int view)
     {
-        string text = "Another player uses this chest.";
+        string text = "kyboatstoolchests_refuse_taken";
         if (view == LockBook.MastView)
         {
-            text = "Every chest of this boat is in use by other players.";
+            text = "kyboatstoolchests_refuse_all";
         }
         else if (Busy(ship, view))
         {
-            text = "Another player has the boat chest open.";
+            text = "kyboatstoolchests_refuse_open";
         }
         else
         {

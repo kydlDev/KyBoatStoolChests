@@ -43,7 +43,7 @@ internal static class BoatAdmin
     internal static bool SendRestore()
     {
         bool sent = SendForLocalShip(RestoreRpc);
-        LastResult = sent ? "Restore asked, waiting for the server" : "Stand on a boat first";
+        LastResult = Loc.T(sent ? "kyboatstoolchests_admin_asked" : "kyboatstoolchests_admin_stand");
         ModLog.Verbose($"BoatAdmin.SendRestore: returns {sent}");
         return sent;
     }
@@ -89,11 +89,11 @@ internal static class BoatAdmin
 
     private static void OnRestore(long sender, ZPackage package)
     {
-        string result = "Only admins may restore chests";
+        string result = "kyboatstoolchests_admin_only";
         if (KyRpc.IsServer && KyAdmin.IsAdmin(sender))
         {
             ZDO ship = ZDOMan.instance.GetZDO(package.ReadZDOID());
-            result = ship != null ? Restore(ship) : "That boat is not known to the server";
+            result = ship != null ? Restore(ship) : "kyboatstoolchests_admin_unknown";
         }
 
         var answer = new ZPackage();
@@ -127,7 +127,7 @@ internal static class BoatAdmin
 
     private static void OnResult(long sender, ZPackage package)
     {
-        LastResult = package.ReadString();
+        LastResult = ServerText.Shown(package.ReadString());
         if (Player.m_localPlayer != null)
         {
             Player.m_localPlayer.Message(MessageHud.MessageType.TopLeft, LastResult);
@@ -146,18 +146,18 @@ internal static class BoatAdmin
         }
     }
 
-    /// Server: gives the glitched chests their journal content back (D-025); the answer for the admin.
+    /// Server: gives the glitched chests their journal content back (D-025); the answer (a ServerText) for the admin.
     internal static string Restore(ZDO ship)
     {
         string result;
         ShipLayout layout = VanillaChestViews.LayoutOf(ship);
         if (layout == null)
         {
-            result = "This boat has no stool chests";
+            result = "kyboatstoolchests_admin_none";
         }
         else if (ship.GetInt(ZDOVars.s_inUse) == 1)
         {
-            result = "Someone has the boat chest open, try again when it is closed";
+            result = "kyboatstoolchests_admin_open";
         }
         else
         {
@@ -173,11 +173,12 @@ internal static class BoatAdmin
                 }
 
                 BoatSlots.WriteAll(ship, layout.Sizes, slots.ToArray());
-                result = $"Restored {glitched.Count} chests ({slots.Sum(BoatSlots.Total) - before} items came back)";
+                result = ServerText.Of("kyboatstoolchests_admin_done", glitched.Count.ToString(),
+                    (slots.Sum(BoatSlots.Total) - before).ToString());
             }
             else
             {
-                result = "Nothing to restore: every chest matches its last legitimate content";
+                result = "kyboatstoolchests_admin_nothing";
             }
         }
 

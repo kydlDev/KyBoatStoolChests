@@ -23,7 +23,10 @@ internal sealed class WindowOpening
     }
 
     internal bool Ok { get; }
+
+    /// Why not: a ServerText, the player's own game turns it into words.
     internal string Reason { get; }
+
     internal int View { get; }
     internal List<WindowSection> Sections { get; }
 
@@ -49,7 +52,7 @@ internal sealed class WindowOpening
         string slots = string.Join(",", Sections.Select(s => s.Slot));
         string text = Ok
             ? $"shown view {View}, {Sections.Count} sections (slots {slots}), {Skipped} skipped"
-            : $"refused: {Reason}";
+            : $"refused: {ServerText.Shown(Reason)}";
         if (RuleLog.IsOn())
         {
             ModLog.Every("WindowOpening.Describe", 1f, $"returns {text}");
